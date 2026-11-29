@@ -43,6 +43,23 @@ dual `gy`; the analytic inputs are the log-convexity of `Γ`
 place of Wallis's product. The eigenvector, telescoping, Schur test, and
 embedding steps are shared with the `λ = 1/2` warm-up.
 
+## The extremal property of `M n` (`HilbertPi/Extremal.lean`)
+
+Let `B[i,j] = h (i+j)` be a real `n × n` Hankel matrix of spectral norm at most
+`1` whose entries below the anti-diagonal are nonnegative. The other entries may
+have any sign.
+
+* `sum_profile_le` — the first-row sum of `B` is at most Landau's constant
+  `∑_{m<n} x_m²`.
+* `sum_profile_eq_iff` — equality holds if and only if `B = M n`.
+* `isGreatest_landau` — the bound is the greatest first-row sum (`IsGreatest`).
+* `norm_majorant` — `‖M n‖ = 1` for `n ≥ 1`.
+* `exists_neg_tail` — for `n = 2` the sign condition cannot be dropped.
+
+When the entries below the anti-diagonal are zero, the bound is a matrix form of
+a theorem of Landau (1913) on coefficient sums of bounded analytic functions.
+The spectral norm is Mathlib's operator norm on Euclidean space.
+
 ## Structure of the proof
 
 | File | Content | Paper reference |
