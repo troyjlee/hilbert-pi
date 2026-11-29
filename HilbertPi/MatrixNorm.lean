@@ -178,6 +178,28 @@ theorem matNorm_mono {A B : ι → ι → ℝ} (hA : ∀ i j, 0 ≤ A i j) (hAB 
 
 /-! ### Paper Lemma 2, the inequality -/
 
+/-- The weighted row sums in the Schur test, for a subeigenvector `x`. -/
+lemma sum_weighted_le {B : ι → ι → ℝ} {x : ι → ℝ} {θ : ℝ}
+    (hB : ∀ i j, 0 ≤ B i j) (hx : ∀ i, 0 < x i)
+    (hsum : ∀ i, Summable fun j => B i j * x j)
+    (hrow : ∀ i, ∑' j, B i j * x j ≤ θ * x i) (s t : Finset ι) (u : ι → ℝ) :
+    ∑ i ∈ s, ∑ j ∈ t, B i j * (x j / x i * u i ^ 2) ≤ θ * ∑ i ∈ s, u i ^ 2 := by
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun i _ => ?_
+  have hpart : ∑ j ∈ t, B i j * x j ≤ θ * x i :=
+    ((hsum i).sum_le_tsum t fun j _ => mul_nonneg (hB i j) (hx j).le).trans (hrow i)
+  have h1 : ∑ j ∈ t, B i j * (x j / x i * u i ^ 2)
+      = (u i ^ 2 / x i) * ∑ j ∈ t, B i j * x j := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun j _ => by ring
+  rw [h1]
+  calc (u i ^ 2 / x i) * ∑ j ∈ t, B i j * x j
+      ≤ (u i ^ 2 / x i) * (θ * x i) :=
+        mul_le_mul_of_nonneg_left hpart (div_nonneg (sq_nonneg _) (hx i).le)
+    _ = θ * u i ^ 2 := by
+        have := (hx i).ne'
+        field_simp
+
 /-- **Eigenvector bound** (paper Lemma 2, first statement): if `B` is symmetric
 with nonnegative entries and `∑ j, B i j * x j ≤ θ * x i` for a positive vector
 `x`, then `‖B‖ ≤ θ`. -/
@@ -186,24 +208,7 @@ theorem matNorm_le_of_subeigenvector {B : ι → ι → ℝ} {x : ι → ℝ} {�
     (hsum : ∀ i, Summable fun j => B i j * x j)
     (hrow : ∀ i, ∑' j, B i j * x j ≤ θ * x i) :
     matNorm B ≤ (θ : EReal) := by
-  have hpart : ∀ (t : Finset ι) (i : ι), ∑ j ∈ t, B i j * x j ≤ θ * x i := fun t i =>
-    ((hsum i).sum_le_tsum t fun j _ => mul_nonneg (hB i j) (hx j).le).trans (hrow i)
-  have hside : ∀ (s t : Finset ι) (u : ι → ℝ),
-      ∑ i ∈ s, ∑ j ∈ t, B i j * (x j / x i * u i ^ 2) ≤ θ * ∑ i ∈ s, u i ^ 2 := by
-    intro s t u
-    rw [Finset.mul_sum]
-    refine Finset.sum_le_sum fun i _ => ?_
-    have h1 : ∑ j ∈ t, B i j * (x j / x i * u i ^ 2)
-        = (u i ^ 2 / x i) * ∑ j ∈ t, B i j * x j := by
-      rw [Finset.mul_sum]
-      exact Finset.sum_congr rfl fun j _ => by ring
-    rw [h1]
-    calc (u i ^ 2 / x i) * ∑ j ∈ t, B i j * x j
-        ≤ (u i ^ 2 / x i) * (θ * x i) :=
-          mul_le_mul_of_nonneg_left (hpart t i) (div_nonneg (sq_nonneg _) (hx i).le)
-      _ = θ * u i ^ 2 := by
-          have := (hx i).ne'
-          field_simp
+  have hside := sum_weighted_le hB hx hsum hrow
   refine matNorm_le fun u v hu hv => ?_
   rw [EReal.coe_le_coe_iff]
   have hterm : ∀ i j, u i * B i j * v j

@@ -176,6 +176,67 @@ example : ¬ matNorm (fun i j : ℕ => if i = j then (i : ℝ) else 0) ≤ ((3 :
   simp at h2
   norm_num at h2
 
+/-! ### Paper Section 5: the norm of `H_λ` is attained if and only if `λ < 1/2` -/
+
+/-- info: 'HilbertPi.eq_mul_of_le_l2Form' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.eq_mul_of_le_l2Form
+
+/-- info: 'HilbertPi.l2Form_lt_of_not_summable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.l2Form_lt_of_not_summable
+
+/-- info: 'HilbertPi.l2Form_hilbert_lt_pi' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.l2Form_hilbert_lt_pi
+
+/-- info: 'HilbertPi.matNorm_hilbert_attained' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.matNorm_hilbert_attained
+
+/-- info: 'HilbertPi.matNorm_hilbert_eq_csc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.matNorm_hilbert_eq_csc
+
+/-- info: 'HilbertPi.hilbert_attained_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.hilbert_attained_iff
+
+/-- info: 'HilbertPi.hilbert_attainedAt_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.hilbert_attainedAt_iff
+
+/-- info: 'HilbertPi.abs_lt_pi_of_mem_bilinValuesL2' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.abs_lt_pi_of_mem_bilinValuesL2
+
+/-- info: 'HilbertPi.hilbert_inequality_l2_strict' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.hilbert_inequality_l2_strict
+
+/-- info: 'HilbertPi.isLUB_bilinValuesL2' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.isLUB_bilinValuesL2
+
+/-- info: 'HilbertPi.not_isGreatest_bilinValuesL2' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.not_isGreatest_bilinValuesL2
+
+/- Not attained for Hilbert's matrix `λ = 1` or at `λ = 1/2`; attained at `λ = 1/4`. -/
+example : ¬ ∃ w, IsAttainedAt (hilbert 1) w := by
+  rw [hilbert_attainedAt_iff one_pos]
+  norm_num
+example : ¬ ∃ w, IsAttainedAt (hilbert (1 / 2)) w := by
+  rw [hilbert_attainedAt_iff (by norm_num)]
+  norm_num
+example : ∃ w, IsAttainedAt (hilbert (1 / 4)) w := by
+  rw [hilbert_attainedAt_iff (by norm_num)]
+  norm_num
+/- The strict bound is not vacuous: unit vectors of `ℓ²` exist. -/
+example : ∃ u : ℕ → ℝ, IsUnitL2 u :=
+  ⟨_, isUnitL2_coe (u := Finsupp.single 0 1) (by
+    rw [normSq_eq_sum (s := {0}) Finsupp.support_single_subset]; simp)⟩
+
 /-! ### General-λ (Schur) results -/
 
 /-- info: 'HilbertPi.General.half_hilbert_bound_general' depends on axioms: [propext, Classical.choice, Quot.sound] -/

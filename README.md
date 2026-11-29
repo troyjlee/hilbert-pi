@@ -72,6 +72,7 @@ The spectral norm is Mathlib's operator norm on Euclidean space.
 | `SchurTest.lean` | the finite Schur test for symmetric nonnegative kernels | Lemma 2 |
 | `MatrixNorm.lean` | the norm of a finite or infinite matrix; domination; the eigenvector bound with equality and attainment | Section 2 |
 | `WarmUp.lean` | the displayed forms of Section 3, and the agreement of the norms used here | Sections 2–3 |
+| `NotAttained.lean` | equality in the eigenvector bound; the norm of `H_λ` is attained if and only if `λ < 1/2` | Section 5 |
 | `Main.lean` | assembly: finite, finitely-supported, and `ℓ²` statements | Corollaries 11–12 |
 | `General/*.lean` | the same pipeline for general `λ` via the Γ function | Section 4 |
 | `General/L2.lean` | lifting a finitely-supported bilinear bound to `ℓ²`, once and generically in the constant | Corollaries 11–12 |
@@ -121,6 +122,9 @@ general-`λ` names are in `HilbertPi.General`.
 | Thm. (`sharp-large`) | `‖H_λ‖ ≤ π` for `λ ≥ 1/2` | — | `hilbert_le_pi_finite` |
 | Thm. (`sharp-large`) | lower bound `π ≤ ‖H_λ‖`, for every `λ > 0` | — | `pi_le_opNorm` |
 | Thm. (`sharp-large`) | `‖H_λ‖ = π` for `λ ≥ 1/2` | — | `opNorm_eq_pi` |
+| Section 5 | the value of `‖H_λ‖` for every `λ > 0`, in the norm of Section 2 | — | `HilbertPi.matNorm_hilbert_eq_csc`, `HilbertPi.matNorm_hilbert_eq_pi` |
+| Section 5 | never attained for `λ ≥ 1/2` | — | `HilbertPi.l2Form_hilbert_lt_pi`, `HilbertPi.hilbert_inequality_l2_strict` |
+| Section 5 | attained if and only if `λ < 1/2` | — | `HilbertPi.hilbert_attained_iff` |
 
 **The norm** (`HilbertPi/General/OpNorm.lean`). `opNorm λ` is the norm exactly as
 the paper defines it in Section 1: the supremum of the bilinear form over
@@ -148,7 +152,8 @@ pointwise `Γ`-ratio limit, and Tannery's theorem on top of the finite
 construction.
 
 **Sharpness, `λ ≥ 1/2`** (`SharpLarge.lean`, `OpNorm.lean`): here the norm is
-*not* attained and equals `π` — `opNorm_eq_pi : opNorm λ = π`, from
+*not* attained (`NotAttained.lean`, below) and equals `π` —
+`opNorm_eq_pi : opNorm λ = π`, from
 
 * `hilbert_le_pi_finite` — the upper bound, by entrywise domination
   `1/(i+j+λ) ≤ 1/(i+j+1/2)` from the `λ = 1/2` case;
@@ -158,6 +163,13 @@ The lower bound follows the paper's proof. It tests the form on the truncated
 central binomial vector `(x_0, …, x_{n-1})`, where the convolution identity gives
 `∑_{k<n} 1/(k+λ) ≤ ‖H_λ‖ ∑_{m<n} x_m²` (`sum_inv_le_bilin`), and then compares the
 two divergent sums using Wallis's limit (`exists_inv_ge_x_sq`).
+
+**Attained if and only if `λ < 1/2`** (`NotAttained.lean`): for `λ ≥ 1/2` the
+sequence `x` satisfies `∑_j x_j/(i+j+λ) ≤ π x_i`, directly from the finite row
+bound. If `⟨u, H_λ v⟩ ≥ π` for unit vectors `u, v ∈ ℓ²`, then equality holds in the
+Schur test, so `u` and `v` are multiples of `x` (`eq_mul_of_le_l2Form`); but `x` is
+not square-summable. `hilbert_attained_iff` states the equivalence, and
+`hilbert_inequality_l2_strict` is the strict inequality in Mathlib's `ℓ²`.
 
 `SharpLarge.lean` also keeps the earlier, independent lower bound
 `norm_ge_pi_sharp`, which uses the `μ < 1/2` eigenvectors as test vectors, the
