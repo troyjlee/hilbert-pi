@@ -70,6 +70,8 @@ The spectral norm is Mathlib's operator norm on Euclidean space.
 | `Extremal.lean` | `M n` is the unique maximizer of the first-row sum among real Hankel matrices of spectral norm at most 1 with nonnegative entries below the anti-diagonal; `‖M n‖ = 1` | Proposition `extremal`, Theorem 4 |
 | `Domination.lean` | entrywise bound `T n ≤ π • M n` (square-root–free) and the row bound `∑_j T n i j x_j ≤ π x_i` | Theorem 8 |
 | `SchurTest.lean` | the finite Schur test for symmetric nonnegative kernels | Lemma 2 |
+| `MatrixNorm.lean` | the norm of a finite or infinite matrix; domination; the eigenvector bound with equality and attainment | Section 2 |
+| `WarmUp.lean` | the displayed forms of Section 3, and the agreement of the norms used here | Sections 2–3 |
 | `Main.lean` | assembly: finite, finitely-supported, and `ℓ²` statements | Corollaries 11–12 |
 | `General/*.lean` | the same pipeline for general `λ` via the Γ function | Section 4 |
 | `General/L2.lean` | lifting a finitely-supported bilinear bound to `ℓ²`, once and generically in the constant | Corollaries 11–12 |
@@ -88,21 +90,27 @@ general-`λ` names are in `HilbertPi.General`.
 
 | Paper | Statement | Lean (`λ = 1/2`) | Lean (general `λ`) |
 |---|---|---|---|
-| Lemma (domination) | `0 ≤ A ≤ B ⟹ ‖A‖ ≤ ‖B‖` | folded into `T_row_bound` | folded into `T_row_bound` |
-| Lemma (Schur test) | eigenvector norm bound | `schur_test` | `schur_test` (shared) |
-| Prop. (convolution) | `∑_i x_i x_{m-i} = 1` | `conv` | `conv` |
+| Section 2 | the norm of a finite or infinite matrix | `matNorm` | `matNorm` (shared) |
+| Section 2 | for finite matrices: operator norm, largest absolute eigenvalue | `matNorm_eq_specNorm`, `isGreatest_abs_eigenvalue` | — |
+| Section 2 | the supremum over all of `ℓ²` is the same | `matNorm_eq_sSup_l2` | `matNorm_eq_sSup_l2` (shared) |
+| Lemma (domination) | `0 ≤ A ≤ B ⟹ ‖A‖ ≤ ‖B‖` | `matNorm_mono` | `matNorm_mono` (shared) |
+| Lemma (eigenvector bound) | `B x ≤ θ x ⟹ ‖B‖ ≤ θ` | `matNorm_le_of_subeigenvector`; finite form `schur_test` | shared |
+| Lemma (eigenvector bound) | `B x = θ x`, `x ∈ ℓ²` `⟹ ‖B‖ = θ`, attained | `matNorm_eq_of_eigenvector` | shared |
+| eq. (ratio) | `x` as a product; strictly decreasing | `x_eq_prod`, `x_strictAnti` | — |
+| Prop. (convolution) | `∑_i x_i x_{m-i} = 1`; in integers, `4^m` | `conv`, `conv_centralBinom` | `conv` |
 | Theorem (eigenvector) | `M x = x` | `eig` | `eig` |
-| Theorem (eigenvector) | `‖M_n‖ = 1` | `norm_majorant` | — |
+| Theorem (eigenvector) | `‖M_n‖ = 1` | `matNorm_M`, `norm_majorant` | — |
 | Prop. (`extremal`) | first-row sum `≤ ∑ x_m²` | `sum_profile_le` | — |
 | Prop. (`extremal`) | equality iff `B = M_n` | `sum_profile_eq_iff` | — |
 | Prop. (`extremal`) | the bound is attained | `isGreatest_landau` | — |
 | after Prop. (`extremal`) | 2×2 example with a negative entry | `exists_neg_tail` | — |
+| after Prop. (`extremal`) | `∑_{m<n} x_m² ~ (1/π) log n` | `tendsto_landau_div_log` | — |
 | Lemma (Gosper) | telescoped correlation sum | `gosper` | `gosper` |
-| Corollary (closed form) | entries of `M` | `M_closed` / `A_sub_A` | `M_closed` / `A_sub_A` |
-| Lemma (Wallis) | `1/π ≤ (m+½) x_m²` | `one_div_pi_le_u` | — (replaced by Γ) |
+| Corollary (closed form) | entries of `M`; positive, or zero below the anti-diagonal | `M_closed` / `A_sub_A`, `M_pos`, `M_eq_zero` | `M_closed` / `A_sub_A` |
+| Lemma (Wallis) | `(m+½) x_m²` strictly decreases to `1/π` | `wallis`, `one_div_pi_le_u` | — (replaced by Γ) |
 | Lemma (Γ tools) | `g(a)=Γ(a+λ)/Γ(a)` monotone | — | `g_mono` |
-| Theorem (domination) | `T ≤ (π csc πλ) M` | `T_le_pi_mul_M` | `T_le` |
-| Corollary / Theorem | `‖T_{n,λ}‖ ≤ π csc(πλ)` | `half_hilbert_bound` | `half_hilbert_bound_general` |
+| Theorem (domination) | `T ≤ (π csc πλ) M` | `T_le_pi_mul_M`, `one_div_pi_mul_T_le_M` | `T_le` |
+| Corollary / Theorem | `‖T_{n,λ}‖ ≤ π csc(πλ)` | `half_hilbert_bound`, `matNorm_T_le` | `half_hilbert_bound_general` |
 | Corollary / Theorem | Hilbert/Schur inequality | `hilbert_inequality_finite` | `schur_inequality_finite` |
 | — | `ℓ²` statement `‖H‖ ≤ π` | `hilbert_inequality_l2` | `schur_inequality_l2` |
 | Section 1 | the norm `‖H_λ‖` itself | — | `opNorm` |

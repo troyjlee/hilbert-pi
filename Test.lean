@@ -89,6 +89,93 @@ example : landau 3 = 89 / 64 := by
 /- The hypotheses of the extremal property are satisfiable at every size. -/
 example (n : ℕ) : Admissible n (majorantProfile n) := majorant_admissible n
 
+/-! ### Paper Section 2: the norm of a possibly infinite matrix and the two lemmas -/
+
+/-- info: 'HilbertPi.matNorm_mono' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.matNorm_mono
+
+/-- info: 'HilbertPi.matNorm_le_of_subeigenvector' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.matNorm_le_of_subeigenvector
+
+/-- info: 'HilbertPi.matNorm_eq_of_eigenvector' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.matNorm_eq_of_eigenvector
+
+/-- info: 'HilbertPi.matNorm_eq_sSup_l2' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.matNorm_eq_sSup_l2
+
+/-- info: 'HilbertPi.summable_l2Form' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.summable_l2Form
+
+/-- info: 'HilbertPi.matNorm_eq_specNorm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.matNorm_eq_specNorm
+
+/-- info: 'HilbertPi.isGreatest_abs_eigenvalue' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.isGreatest_abs_eigenvalue
+
+/-- info: 'HilbertPi.matNorm_hilbert' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.matNorm_hilbert
+
+/-- info: 'HilbertPi.matNorm_hilbert_eq_pi' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.matNorm_hilbert_eq_pi
+
+/-! ### Paper Section 3 as printed -/
+
+/-- info: 'HilbertPi.x_eq_prod' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.x_eq_prod
+
+/-- info: 'HilbertPi.x_strictAnti' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.x_strictAnti
+
+/-- info: 'HilbertPi.conv_centralBinom' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.conv_centralBinom
+
+/-- info: 'HilbertPi.M_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.M_pos
+
+/-- info: 'HilbertPi.matNorm_M' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.matNorm_M
+
+/-- info: 'HilbertPi.wallis' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.wallis
+
+/-- info: 'HilbertPi.one_div_pi_mul_T_le_M' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.one_div_pi_mul_T_le_M
+
+/-- info: 'HilbertPi.matNorm_T_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.matNorm_T_le
+
+/-- info: 'HilbertPi.tendsto_landau_div_log' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.tendsto_landau_div_log
+
+/- A bounded matrix with a known norm, and an unbounded one. -/
+example : matNorm (fun _ _ : Fin 1 => (2 : ℝ)) = ((2 : ℝ) : EReal) :=
+  (matNorm_eq_of_eigenvector (B := fun _ _ : Fin 1 => (2 : ℝ)) (x := fun _ => 1) (θ := 2)
+    (by simp) (by simp) (by simp) (fun _ => Summable.of_finite) (by simp)
+    Summable.of_finite).1
+example : ¬ matNorm (fun i j : ℕ => if i = j then (i : ℝ) else 0) ≤ ((3 : ℝ) : EReal) := by
+  intro h
+  have h2 := sum_sum_le h {4} {4} (fun _ => 1) (fun _ => 1)
+  simp at h2
+  norm_num at h2
+
 /-! ### General-λ (Schur) results -/
 
 /-- info: 'HilbertPi.General.half_hilbert_bound_general' depends on axioms: [propext, Classical.choice, Quot.sound] -/
