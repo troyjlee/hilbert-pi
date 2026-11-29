@@ -237,6 +237,116 @@ example : ∃ u : ℕ → ℝ, IsUnitL2 u :=
   ⟨_, isUnitL2_coe (u := Finsupp.single 0 1) (by
     rw [normSq_eq_sum (s := {0}) Finsupp.support_single_subset]; simp)⟩
 
+/-! ### The half-Hilbert matrix, Section 4 as printed, and the remarks of Section 5 -/
+
+/-- info: 'HilbertPi.matNorm_comp_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.matNorm_comp_le
+
+/-- info: 'HilbertPi.matNorm_signMatrix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.matNorm_signMatrix
+
+/-- info: 'HilbertPi.signMatrix_first_row' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.signMatrix_first_row
+
+/-- info: 'HilbertPi.landau_two' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.landau_two
+
+/-- info: 'HilbertPi.matNorm_pi_mul_M' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.matNorm_pi_mul_M
+
+/-- info: 'HilbertPi.matNorm_T_lt_pi' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.matNorm_T_lt_pi
+
+/-- info: 'HilbertPi.tendsto_matNorm_T' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.tendsto_matNorm_T
+
+/-- info: 'HilbertPi.matNorm_section_le_matNorm_T' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.matNorm_section_le_matNorm_T
+
+/-- info: 'HilbertPi.General.hasSum_gx_mul_pow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.hasSum_gx_mul_pow
+
+/-- info: 'HilbertPi.General.hasSum_gx_mul_beta' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.hasSum_gx_mul_beta
+
+/-- info: 'HilbertPi.General.hasSum_gx_div' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.hasSum_gx_div
+
+/-- info: 'HilbertPi.General.hasSum_gx_sq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.hasSum_gx_sq
+
+/-- info: 'HilbertPi.General.gx_eq_choose' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.gx_eq_choose
+
+/-- info: 'HilbertPi.General.gy_eq_choose' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.gy_eq_choose
+
+/-- info: 'HilbertPi.General.tendsto_mul_tsum_gx_sq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.tendsto_mul_tsum_gx_sq
+
+/-- info: 'HilbertPi.General.matNorm_M' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.matNorm_M
+
+/-- info: 'HilbertPi.General.M_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.M_pos
+
+/-- info: 'HilbertPi.General.le_gammaRatio' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.le_gammaRatio
+
+/-- info: 'HilbertPi.General.gammaRatio_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.gammaRatio_le
+
+/-- info: 'HilbertPi.General.M_eq_domRatio' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.M_eq_domRatio
+
+/-- info: 'HilbertPi.General.one_le_domRatio' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.one_le_domRatio
+
+/-- info: 'HilbertPi.General.domRatio_succ_lt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.domRatio_succ_lt
+
+/-- info: 'HilbertPi.General.domRatio_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.domRatio_le
+
+/-- info: 'HilbertPi.General.tendsto_domRatio' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.tendsto_domRatio
+
+/-- info: 'HilbertPi.General.matNorm_T_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.matNorm_T_le
+
+/-- info: 'HilbertPi.General.matNorm_hilbert_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.matNorm_hilbert_le
+
+/-- info: 'HilbertPi.General.matNorm_T_le_matNorm_hilbert' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.matNorm_T_le_matNorm_hilbert
+
 /-! ### General-λ (Schur) results -/
 
 /-- info: 'HilbertPi.General.half_hilbert_bound_general' depends on axioms: [propext, Classical.choice, Quot.sound] -/

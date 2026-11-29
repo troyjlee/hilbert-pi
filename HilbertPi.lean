@@ -17,3 +17,6 @@ import HilbertPi.General.SharpLarge
 import HilbertPi.General.OpNorm
 import HilbertPi.WarmUp
 import HilbertPi.NotAttained
+import HilbertPi.HalfHilbert
+import HilbertPi.General.Beta
+import HilbertPi.General.AsPrinted

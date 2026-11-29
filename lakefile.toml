@@ -1,7 +1,7 @@
 name = "HilbertPi"
 version = "1.5.0"
 keywords = ["math"]
-defaultTargets = ["HilbertPi", "Test"]
+defaultTargets = ["HilbertPi", "Test", "PaperCheck"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -21,3 +21,7 @@ name = "HilbertPi"
 # (and hence CI) enforces them.
 [[lean_lib]]
 name = "Test"
+
+# The article's statements, restated as printed and proved from the library.
+[[lean_lib]]
+name = "PaperCheck"

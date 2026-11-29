@@ -73,13 +73,16 @@ The spectral norm is Mathlib's operator norm on Euclidean space.
 | `MatrixNorm.lean` | the norm of a finite or infinite matrix; domination; the eigenvector bound with equality and attainment | Section 2 |
 | `WarmUp.lean` | the displayed forms of Section 3, and the agreement of the norms used here | Sections 2–3 |
 | `NotAttained.lean` | equality in the eigenvector bound; the norm of `H_λ` is attained if and only if `λ < 1/2` | Section 5 |
+| `HalfHilbert.lean` | the `2 × 2` example; `‖T n‖ < π` and `‖T n‖ → π`; sections | Sections 3, 6 |
 | `Main.lean` | assembly: finite, finitely-supported, and `ℓ²` statements | Corollaries 11–12 |
 | `General/*.lean` | the same pipeline for general `λ` via the Γ function | Section 4 |
 | `General/L2.lean` | lifting a finitely-supported bilinear bound to `ℓ²`, once and generically in the constant | Corollaries 11–12 |
 | `General/Sharp*.lean` | `ℓ²` sharpness: attained for `λ < 1/2`, approached for `λ ≥ 1/2` | Section 5 |
+| `General/Beta.lean` | generating functions; the Beta sum, with the formal eigenvector for every `0 < λ < 1` and Gauss's value of `‖x‖²` | Sections 4–5 |
+| `General/AsPrinted.lean` | the statements of Section 4 in the form in which they are printed | Section 4 |
 | `General/OpNorm.lean` | the norm `‖H_λ‖` itself, and the two theorems `‖H_λ‖ = π csc(πλ)`, `‖H_λ‖ = π` | Section 5 |
 
-The only analytic input is Wallis's product, used through Mathlib's
+The only analytic input to `half_hilbert_bound` is Wallis's product, used through Mathlib's
 `Real.Wallis.W_le : W k ≤ π/2`; everything else is finite `Finset` algebra.
 No limits or filters appear in the proof of the upper bound.
 
@@ -88,6 +91,9 @@ No limits or filters appear in the proof of the upper bound.
 Each numbered result of *A Combinatorial Proof of Hilbert's Inequality* and its
 Lean counterpart. Warm-up (`λ = 1/2`) names are in namespace `HilbertPi`;
 general-`λ` names are in `HilbertPi.General`.
+
+`PaperCheck.lean` restates every clause of every numbered result in the article's own
+form and proves it from the library, so that the build checks the match.
 
 | Paper | Statement | Lean (`λ = 1/2`) | Lean (general `λ`) |
 |---|---|---|---|
@@ -100,22 +106,25 @@ general-`λ` names are in `HilbertPi.General`.
 | eq. (ratio) | `x` as a product; strictly decreasing | `x_eq_prod`, `x_strictAnti` | — |
 | Prop. (convolution) | `∑_i x_i x_{m-i} = 1`; in integers, `4^m` | `conv`, `conv_centralBinom` | `conv` |
 | Theorem (eigenvector) | `M x = x` | `eig` | `eig` |
-| Theorem (eigenvector) | `‖M_n‖ = 1` | `matNorm_M`, `norm_majorant` | — |
+| Theorem (eigenvector) | `‖M_n‖ = 1` | `matNorm_M`, `norm_majorant` | `matNorm_M` |
 | Prop. (`extremal`) | first-row sum `≤ ∑ x_m²` | `sum_profile_le` | — |
 | Prop. (`extremal`) | equality iff `B = M_n` | `sum_profile_eq_iff` | — |
 | Prop. (`extremal`) | the bound is attained | `isGreatest_landau` | — |
-| after Prop. (`extremal`) | 2×2 example with a negative entry | `exists_neg_tail` | — |
+| after Prop. (`extremal`) | the 2×2 example | `matNorm_signMatrix`, `signMatrix_first_row`, `landau_two` | — |
 | after Prop. (`extremal`) | `∑_{m<n} x_m² ~ (1/π) log n` | `tendsto_landau_div_log` | — |
 | Lemma (Gosper) | telescoped correlation sum | `gosper` | `gosper` |
-| Corollary (closed form) | entries of `M`; positive, or zero below the anti-diagonal | `M_closed` / `A_sub_A`, `M_pos`, `M_eq_zero` | `M_closed` / `A_sub_A` |
+| Corollary (closed form) | entries of `M`; positive, or zero below the anti-diagonal | `M_closed` / `A_sub_A`, `M_pos`, `M_eq_zero` | `M_closed` / `A_sub_A`, `M_pos`, `M_eq_zero` |
 | Lemma (Wallis) | `(m+½) x_m²` strictly decreases to `1/π` | `wallis`, `one_div_pi_le_u` | — (replaced by Γ) |
-| Lemma (Γ tools) | `g(a)=Γ(a+λ)/Γ(a)` monotone | — | `g_mono` |
+| Lemma (Γ tools) | `g(a)=Γ(a+λ)/Γ(a)` monotone; Wendel's bounds; decay of `x` | — | `gammaRatio_monotoneOn`, `le_gammaRatio`, `gammaRatio_le`, `gx_le_rpow` |
+| Theorem (domination) | `M_n = (sin(πλ)/π) R_n(k)/(k+λ)`; `R_n ≥ 1`, decreasing, bounded, `→ 1` | — | `M_eq_domRatio`, `one_le_domRatio`, `domRatio_succ_lt`, `domRatio_le`, `tendsto_domRatio` |
 | Theorem (domination) | `T ≤ (π csc πλ) M` | `T_le_pi_mul_M`, `one_div_pi_mul_T_le_M` | `T_le` |
-| Corollary / Theorem | `‖T_{n,λ}‖ ≤ π csc(πλ)` | `half_hilbert_bound`, `matNorm_T_le` | `half_hilbert_bound_general` |
+| Corollary / Theorem | `‖T_{n,λ}‖ ≤ π csc(πλ)` | `half_hilbert_bound`, `matNorm_T_le` | `half_hilbert_bound_general`, `matNorm_T_le` |
+| Theorem (`main`) | `‖H_λ‖ ≤ π csc(πλ)`; `H_λ ≤ H_{1/2}` | — | `matNorm_hilbert_le`, `hilbert_le_hilbert_half` |
+| end of Section 3 | `‖T_n‖ < π`, with limit `π` | `matNorm_T_lt_pi`, `tendsto_matNorm_T` | — |
 | Corollary / Theorem | Hilbert/Schur inequality | `hilbert_inequality_finite` | `schur_inequality_finite` |
 | — | `ℓ²` statement `‖H‖ ≤ π` | `hilbert_inequality_l2` | `schur_inequality_l2` |
 | Section 1 | the norm `‖H_λ‖` itself | — | `opNorm` |
-| Prop. (`exact-eig`) | eigenvector identity `H_λ x = θ x` | — | `eigen_identity` |
+| Prop. (`exact-eig`) | eigenvector identity `H_λ x = θ x` | — | `eigen_identity`, `hasSum_gx_div` |
 | Prop. (`exact-eig`) | Rayleigh quotient of `x` equals `π csc(πλ)` | — | `schur_norm_attained` |
 | Prop. (`exact-eig`) | `‖H_λ‖ = π csc(πλ)` for `λ < 1/2` | — | `opNorm_eq_csc` |
 | Prop. (`exact-eig`) | the norm is *attained* on `ℓ²` | — | `schur_norm_attained_l2` |
@@ -125,6 +134,7 @@ general-`λ` names are in `HilbertPi.General`.
 | Section 5 | the value of `‖H_λ‖` for every `λ > 0`, in the norm of Section 2 | — | `HilbertPi.matNorm_hilbert_eq_csc`, `HilbertPi.matNorm_hilbert_eq_pi` |
 | Section 5 | never attained for `λ ≥ 1/2` | — | `HilbertPi.l2Form_hilbert_lt_pi`, `HilbertPi.hilbert_inequality_l2_strict` |
 | Section 5 | attained if and only if `λ < 1/2` | — | `HilbertPi.hilbert_attained_iff` |
+| Section 5, remarks | `‖x‖² = Γ(1-2λ)/Γ(1-λ)²`; the eigenvector identity for every `0 < λ < 1` | — | `hasSum_gx_sq`, `hasSum_gx_div` |
 
 **The norm** (`HilbertPi/General/OpNorm.lean`). `opNorm λ` is the norm exactly as
 the paper defines it in Section 1: the supremum of the bilinear form over
