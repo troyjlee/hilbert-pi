@@ -52,6 +52,43 @@ example : T 4 1 2 = 1 / (7 / 2) := by norm_num [T]
 example : T 4 2 2 = 0 := by norm_num [T]
 
 
+/-! ### The extremal property of `M` (paper Proposition `prop:extremal`, after Landau) -/
+
+/-- info: 'HilbertPi.sum_profile_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.sum_profile_le
+
+/-- info: 'HilbertPi.sum_profile_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.sum_profile_eq_iff
+
+/-- info: 'HilbertPi.isGreatest_landau' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.isGreatest_landau
+
+/-- info: 'HilbertPi.norm_majorant' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.norm_majorant
+
+/-- info: 'HilbertPi.exists_neg_tail' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.exists_neg_tail
+
+/- The spectral norm is Mathlib's `L2` operator norm of matrices. -/
+open scoped Matrix.Norms.L2Operator in
+example {n : ℕ} (B : Matrix (Fin n) (Fin n) ℝ) : specNorm B = ‖B‖ := rfl
+
+/- Landau's constants for sizes 1, 2 and 3: 1, 5/4 and 89/64. -/
+example : landau 1 = 1 := by
+  norm_num [landau, Finset.sum_range_succ, x, Nat.centralBinom, Nat.choose]
+example : landau 2 = 5 / 4 := by
+  norm_num [landau, Finset.sum_range_succ, x, Nat.centralBinom, Nat.choose]
+example : landau 3 = 89 / 64 := by
+  norm_num [landau, Finset.sum_range_succ, x, Nat.centralBinom, Nat.choose]
+
+/- The hypotheses of the extremal property are satisfiable at every size. -/
+example (n : ℕ) : Admissible n (majorantProfile n) := majorant_admissible n
+
 /-! ### General-λ (Schur) results -/
 
 /-- info: 'HilbertPi.General.half_hilbert_bound_general' depends on axioms: [propext, Classical.choice, Quot.sound] -/

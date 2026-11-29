@@ -1,6 +1,7 @@
 import HilbertPi.Sequence
 import HilbertPi.Convolution
 import HilbertPi.EigenMatrix
+import HilbertPi.Extremal
 import HilbertPi.Domination
 import HilbertPi.SchurTest
 import HilbertPi.Main

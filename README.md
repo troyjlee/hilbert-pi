@@ -50,6 +50,7 @@ embedding steps are shared with the `λ = 1/2` warm-up.
 | `Sequence.lean` | `x i = C(2i,i)/4^i`, ratio identity, and the Wallis bound `1/π ≤ (m+1/2) x_m²` via Mathlib's `Real.Wallis.W_le` | eq. (7), Lemma 9 |
 | `Convolution.lean` | `∑_{i≤m} x_i x_{m-i} = 1`, by a discrete form of the generating-function argument | Proposition 3 |
 | `EigenMatrix.lean` | the majorant `M n` and the exact eigenvector identity `M n x = x`; Gosper telescoping; closed form of the entries | Theorem 4, Lemma 6, Corollary 7 |
+| `Extremal.lean` | `M n` is the unique maximizer of the first-row sum among real Hankel matrices of spectral norm at most 1 with nonnegative entries below the anti-diagonal; `‖M n‖ = 1` | Proposition `extremal`, Theorem 4 |
 | `Domination.lean` | entrywise bound `T n ≤ π • M n` (square-root–free) and the row bound `∑_j T n i j x_j ≤ π x_i` | Theorem 8 |
 | `SchurTest.lean` | the finite Schur test for symmetric nonnegative kernels | Lemma 2 |
 | `Main.lean` | assembly: finite, finitely-supported, and `ℓ²` statements | Corollaries 11–12 |
@@ -74,6 +75,11 @@ general-`λ` names are in `HilbertPi.General`.
 | Lemma (Schur test) | eigenvector norm bound | `schur_test` | `schur_test` (shared) |
 | Prop. (convolution) | `∑_i x_i x_{m-i} = 1` | `conv` | `conv` |
 | Theorem (eigenvector) | `M x = x` | `eig` | `eig` |
+| Theorem (eigenvector) | `‖M_n‖ = 1` | `norm_majorant` | — |
+| Prop. (`extremal`) | first-row sum `≤ ∑ x_m²` | `sum_profile_le` | — |
+| Prop. (`extremal`) | equality iff `B = M_n` | `sum_profile_eq_iff` | — |
+| Prop. (`extremal`) | the bound is attained | `isGreatest_landau` | — |
+| after Prop. (`extremal`) | 2×2 example with a negative entry | `exists_neg_tail` | — |
 | Lemma (Gosper) | telescoped correlation sum | `gosper` | `gosper` |
 | Corollary (closed form) | entries of `M` | `M_closed` / `A_sub_A` | `M_closed` / `A_sub_A` |
 | Lemma (Wallis) | `1/π ≤ (m+½) x_m²` | `one_div_pi_le_u` | — (replaced by Γ) |
