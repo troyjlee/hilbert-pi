@@ -22,7 +22,7 @@ open Real Finset
 
 variable (l : ℝ)
 
-/-- The half-Hilbert matrix with parameter `l` (paper eq. (3)). -/
+/-- The half-Hilbert matrix with parameter `l` (paper Theorem `main`). -/
 noncomputable def T (n i j : ℕ) : ℝ :=
   if i + j < n then 1 / (((i : ℝ) + (j : ℝ)) + l) else 0
 

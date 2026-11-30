@@ -14,9 +14,9 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 Assembles the pieces into the main results:
 
-* `half_hilbert_bound` (paper Cor. 11): the bilinear form of the half-Hilbert
+* `half_hilbert_bound` (paper Corollary `half-norm`): the bilinear form of the half-Hilbert
   matrix `T n` is bounded by `π ‖u‖ ‖v‖`;
-* `hilbert_inequality_finite` (paper Cor. 12, Hilbert's inequality):
+* `hilbert_inequality_finite` (paper Corollary `hilbert`, Hilbert's inequality):
   `∑_{i,j<N} u i * v j / (i+j+1) ≤ π ‖u‖ ‖v‖`;
 * `hilbert_summable`, `hilbert_inequality_l2`: the ℓ² version — for
   `f, g ∈ ℓ²(ℕ)` the double series converges absolutely and
@@ -29,7 +29,7 @@ namespace HilbertPi
 open Finset Real
 open scoped ENNReal
 
-/-- **Half-Hilbert bilinear bound** (paper Corollary 11): `‖T n‖ ≤ π` as a
+/-- **Half-Hilbert bilinear bound** (paper Corollary `half-norm`): `‖T n‖ ≤ π` as a
 bilinear form. -/
 theorem half_hilbert_bound (n : ℕ) (u v : ℕ → ℝ) :
     ∑ i ∈ range n, ∑ j ∈ range n, T n i j * (u i * v j)
@@ -38,7 +38,7 @@ theorem half_hilbert_bound (n : ℕ) (u v : ℕ → ℝ) :
   schur_test (T_symm n) (T_nonneg n) x_pos (T_row_bound n) u v
 
 /-- **Hilbert's inequality** for finitely supported sequences
-(paper Corollary 12). -/
+(paper Corollary `hilbert`). -/
 theorem hilbert_inequality_finite (N : ℕ) (u v : ℕ → ℝ) :
     ∑ i ∈ range N, ∑ j ∈ range N, u i * v j / ((i : ℝ) + (j : ℝ) + 1)
       ≤ π * Real.sqrt (∑ i ∈ range N, u i ^ 2)

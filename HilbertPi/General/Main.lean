@@ -20,7 +20,7 @@ namespace HilbertPi.General
 
 open Real Finset
 
-/-- **Schur's bilinear bound** (paper Theorem, general `λ`): `‖T λ n‖ ≤ π csc(πλ)`. -/
+/-- **Schur's bilinear bound** (paper Theorem `main`): `‖T λ n‖ ≤ π csc(πλ)`. -/
 theorem half_hilbert_bound_general (l : ℝ) (hl0 : 0 < l) (hl1 : l < 1)
     (n : ℕ) (u v : ℕ → ℝ) :
     ∑ i ∈ range n, ∑ j ∈ range n, T l n i j * (u i * v j)
@@ -29,7 +29,7 @@ theorem half_hilbert_bound_general (l : ℝ) (hl0 : 0 < l) (hl1 : l < 1)
   HilbertPi.schur_test (T_symm l n) (T_nonneg l hl0 n) (gx_pos l hl0)
     (T_row_bound l hl0 hl1 n) u v
 
-/-- **Schur's inequality** for finitely supported sequences (paper Theorem 21). -/
+/-- **Schur's inequality** for finitely supported sequences (paper Theorem `main`). -/
 theorem schur_inequality_finite (l : ℝ) (hl0 : 0 < l) (hl1 : l < 1)
     (N : ℕ) (u v : ℕ → ℝ) :
     ∑ i ∈ range N, ∑ j ∈ range N, u i * v j / ((i : ℝ) + (j : ℝ) + l)

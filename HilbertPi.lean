@@ -24,3 +24,4 @@ import HilbertPi.HalfHilbert
 import HilbertPi.General.Gamma
 import HilbertPi.General.Beta
 import HilbertPi.General.AsPrinted
+import HilbertPi.TextClaims

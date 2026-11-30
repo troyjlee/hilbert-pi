@@ -343,6 +343,50 @@ example : ∃ u : ℕ → ℝ, IsUnitL2 u :=
 #guard_msgs in
 #print axioms HilbertPi.General.domRatio_succ_lt
 
+/-- info: 'HilbertPi.General.M_strictAntiOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.M_strictAntiOn
+
+/-- info: 'HilbertPi.General.tendsto_prod_domRatio' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.tendsto_prod_domRatio
+
+/-- info: 'HilbertPi.General.sin_div_pi_eq_tprod' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.sin_div_pi_eq_tprod
+
+/-- info: 'HilbertPi.General.tendsto_matNorm_T' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.tendsto_matNorm_T
+
+/-- info: 'HilbertPi.General.half_tsum_defect_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.half_tsum_defect_le
+
+/-- info: 'HilbertPi.General.tsum_gx_sq_eq_hypergeometric' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.tsum_gx_sq_eq_hypergeometric
+
+/-- info: 'HilbertPi.General.rowSum_eq_hypergeometric' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.rowSum_eq_hypergeometric
+
+/-- info: 'HilbertPi.matNorm_hilbert_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.matNorm_hilbert_le_iff
+
+/-- info: 'HilbertPi.sum_convCoeff_mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.sum_convCoeff_mul
+
+/-- info: 'HilbertPi.profile_recursion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.profile_recursion
+
+/-- info: 'HilbertPi.tendsto_wallis_product' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.tendsto_wallis_product
+
 /-- info: 'HilbertPi.General.domRatio_eq_gammaRatio' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms HilbertPi.General.domRatio_eq_gammaRatio

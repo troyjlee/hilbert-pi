@@ -133,6 +133,23 @@ theorem tprod_euler_tail (h0 : 0 < l) (h1 : l < 1) (m : ℕ) :
   exact tendsto_nhds_unique h2
     (((tendsto_add_atTop_iff_nat m).mpr (tendsto_gu l)).div_const (gu l m))
 
+/-- **Euler's product**: `sin(πλ)/π = λ ∏_{t ≥ 1} (1 - λ²/t²)`. -/
+theorem sin_div_pi_eq_tprod (h0 : 0 < l) (h1 : l < 1) :
+    Real.sin (π * l) / π = l * ∏' t : ℕ, (1 - l ^ 2 / ((t : ℝ) + 1) ^ 2) := by
+  have h2 := tprod_euler_tail h0 h1 0
+  rw [gu_zero] at h2
+  simp only [zero_add, Nat.cast_one, add_comm (1 : ℝ)] at h2
+  rw [h2, mul_div_cancel₀ _ h0.ne']
+
+/-- For `λ = 1/2` the factors of Euler's product are the reciprocals of those of Wallis's
+product. -/
+lemma euler_factor_half {k : ℕ} (hk : 1 ≤ k) : 1 - (1 / 2 : ℝ) ^ 2 / (k : ℝ) ^ 2
+    = (2 * (k : ℝ) / (2 * k - 1) * (2 * k / (2 * k + 1)))⁻¹ := by
+  have h1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  have e : 2 * (k : ℝ) - 1 ≠ 0 := by linarith
+  field_simp
+  ring
+
 /-- `∏_{t ≥ n} (1 - λ²/t²)⁻¹ = u_{n-1} / (sin(πλ)/π)`, with `n = m + 1`. -/
 theorem hasProd_euler_tail_inv (h0 : 0 < l) (h1 : l < 1) (m : ℕ) :
     HasProd (fun t : ℕ => (1 - l ^ 2 / (((m + 1 : ℕ) : ℝ) + t) ^ 2)⁻¹)
@@ -152,32 +169,52 @@ lemma one_sub_rpow_le (h0 : 0 < l) (h1 : l < 1) {s : ℝ} (hs : s ≤ 1) :
   have := rpow_one_add_le_one_add_mul_self (s := -s) (by linarith) h0.le h1.le
   simpa [sub_eq_add_neg] using this
 
-/-- **Decay of `x`**: `x_m ≤ (m+1)^{λ-1}`. -/
-theorem gx_le_add_one_rpow (h0 : 0 < l) (h1 : l < 1) (m : ℕ) :
-    gx l m ≤ ((m : ℝ) + 1) ^ (l - 1) := by
-  induction m with
-  | zero => simp [gx_zero]
-  | succ m ih =>
-    have hp : (0 : ℝ) < (m : ℝ) + 1 := by positivity
-    have hb := rpow_one_add_le_one_add_mul_self (s := 1 / ((m : ℝ) + 1)) (p := 1 - l)
-      (by have : (0 : ℝ) ≤ 1 / ((m : ℝ) + 1) := by positivity
-          linarith) (by linarith) (by linarith)
-    have e : ((m + 1 : ℕ) : ℝ) + 1 = ((m : ℝ) + 1) * (1 + 1 / ((m : ℝ) + 1)) := by
-      push_cast
-      field_simp
-    have hw : (0 : ℝ) < 1 + 1 / ((m : ℝ) + 1) := by positivity
-    have hW := Real.rpow_pos_of_pos hw (1 - l)
-    rw [gx_succ, e, Real.mul_rpow hp.le hw.le]
-    refine mul_le_mul ih ?_ (by positivity) (by positivity)
-    rw [show l - 1 = -(1 - l) by ring, Real.rpow_neg hw.le, div_le_iff₀ hp, inv_mul_eq_div,
-      le_div_iff₀ hW]
-    refine (mul_le_mul_of_nonneg_left hb (by positivity)).trans ?_
-    have h2 : ((m : ℝ) + l) * (1 + (1 - l) * (1 / ((m : ℝ) + 1)))
+/-- `(m+1)^{1-λ} x_m` is nonincreasing. -/
+lemma rpow_mul_gx_succ_le (h0 : 0 < l) (h1 : l < 1) (m : ℕ) :
+    ((m : ℝ) + 2) ^ (1 - l) * gx l (m + 1) ≤ ((m : ℝ) + 1) ^ (1 - l) * gx l m := by
+  have hp : (0 : ℝ) < (m : ℝ) + 1 := by positivity
+  have hb := rpow_one_add_le_one_add_mul_self (s := 1 / ((m : ℝ) + 1)) (p := 1 - l)
+    (by have : (0 : ℝ) ≤ 1 / ((m : ℝ) + 1) := by positivity
+        linarith) (by linarith) (by linarith)
+  have e : (m : ℝ) + 2 = ((m : ℝ) + 1) * (1 + 1 / ((m : ℝ) + 1)) := by
+    field_simp
+    ring
+  have hx := gx_pos l h0 m
+  have hP : 0 ≤ ((m : ℝ) + 1) ^ (1 - l) := by positivity
+  have hr : 0 ≤ ((m : ℝ) + l) / ((m : ℝ) + 1) := by positivity
+  have key : (1 + 1 / ((m : ℝ) + 1)) ^ (1 - l) * (((m : ℝ) + l) / ((m : ℝ) + 1)) ≤ 1 := by
+    refine (mul_le_mul_of_nonneg_right hb hr).trans ?_
+    rw [← mul_div_assoc, div_le_one hp]
+    have h2 : (1 + (1 - l) * (1 / ((m : ℝ) + 1))) * ((m : ℝ) + l)
         = ((m : ℝ) + 1) - (1 - l) ^ 2 / ((m : ℝ) + 1) := by
       field_simp
       ring
     have h3 : 0 ≤ (1 - l) ^ 2 / ((m : ℝ) + 1) := by positivity
     linarith
+  rw [gx_succ, e, Real.mul_rpow hp.le (by positivity)]
+  calc ((m : ℝ) + 1) ^ (1 - l) * (1 + 1 / ((m : ℝ) + 1)) ^ (1 - l)
+        * (gx l m * (((m : ℝ) + l) / ((m : ℝ) + 1)))
+      = ((m : ℝ) + 1) ^ (1 - l) * gx l m
+        * ((1 + 1 / ((m : ℝ) + 1)) ^ (1 - l) * (((m : ℝ) + l) / ((m : ℝ) + 1))) := by ring
+    _ ≤ ((m : ℝ) + 1) ^ (1 - l) * gx l m * 1 :=
+        mul_le_mul_of_nonneg_left key (mul_nonneg hP hx.le)
+    _ = _ := mul_one _
+
+/-- **Decay of `x`**: `x_m ≤ (m+1)^{λ-1}`. -/
+theorem gx_le_add_one_rpow (h0 : 0 < l) (h1 : l < 1) (m : ℕ) :
+    gx l m ≤ ((m : ℝ) + 1) ^ (l - 1) := by
+  have h : ((m : ℝ) + 1) ^ (1 - l) * gx l m ≤ 1 := by
+    induction m with
+    | zero => simp [gx_zero]
+    | succ m ih =>
+      refine le_trans ?_ ih
+      have := rpow_mul_gx_succ_le h0 h1 m
+      push_cast
+      rwa [show (m : ℝ) + 1 + 1 = m + 2 by ring]
+  have hp : (0 : ℝ) < (m : ℝ) + 1 := by positivity
+  rw [show l - 1 = -(1 - l) by ring, Real.rpow_neg hp.le, ← one_div,
+    le_div_iff₀ (Real.rpow_pos_of_pos hp _)]
+  linarith
 
 /-- `x_m → 0`. -/
 lemma tendsto_gx (h0 : 0 < l) (h1 : l < 1) : Tendsto (gx l) atTop (𝓝 0) := by

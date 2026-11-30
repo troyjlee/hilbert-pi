@@ -20,10 +20,10 @@ open Finset
 
 variable (l : ℝ)
 
-/-- Truncated correlation sums (paper eq. (15)). -/
+/-- Truncated correlation sums (paper Section 4). -/
 noncomputable def A (n k : ℕ) : ℝ := ∑ t ∈ range (n - k), gy l t * gx l (t + k)
 
-/-- The majorant matrix (paper eq. (6)/(15)). -/
+/-- The majorant matrix (paper Section 4). -/
 noncomputable def M (n i j : ℕ) : ℝ := A l n (i + j) - A l n (i + j + 1)
 
 lemma A_eq_zero {n k : ℕ} (h : n ≤ k) : A l n k = 0 := by
@@ -72,7 +72,7 @@ lemma F_eq (n i : ℕ) :
     rw [show a + b - a = b by omega, show b + (i + a) = a + b + i by omega]
     ring
 
-/-- **Exact eigenvector identity** (paper Theorem 4, general `λ`). -/
+/-- **Exact eigenvector identity** (paper Theorem `eig-gen`). -/
 theorem eig (n i : ℕ) (hi : i < n) :
     ∑ j ∈ range n, M l n i j * gx l j = gx l i := by
   have hsplit : ∑ j ∈ range n, M l n i j * gx l j
@@ -90,7 +90,7 @@ theorem eig (n i : ℕ) (hi : i < n) :
   rw [Finset.sum_congr rfl fun s _ => hterm s]
   simp
 
-/-- **Telescoping identity** (paper Lemma 6, general `λ`). -/
+/-- **Telescoping identity** (paper Lemma `gosper-gen`). -/
 lemma gosper (hl0 : 0 < l) (hl1 : l < 1) (k T : ℕ) :
     ∑ t ∈ range T, gy l t * gx l (t + k) / ((t : ℝ) + k + 1)
       = (T : ℝ) * (gy l T * gx l (T + k)) / ((1 - l) * ((k : ℝ) + l)) := by
@@ -112,7 +112,7 @@ lemma gosper (hl0 : 0 < l) (hl1 : l < 1) (k T : ℕ) :
     field_simp
     ring
 
-/-- **Closed form** (paper Corollary 7, general `λ`). -/
+/-- **Closed form** (paper Corollary `closed-gen`). -/
 lemma A_sub_A (hl0 : 0 < l) (hl1 : l < 1) {n k : ℕ} (hk : k < n) :
     A l n k - A l n (k + 1)
       = ((n : ℝ) - 1 + l) / ((k : ℝ) + l) * (gy l (n - 1 - k) * gx l (n - 1)) := by

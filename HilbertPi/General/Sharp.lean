@@ -50,14 +50,14 @@ lemma gx_sq_summable (hl0 : 0 < l) (hl1 : l < 1 / 2) :
 
 /-! ### Monotonicity of `M` in `n`, and the uniform envelope -/
 
-/-- Boundary value: `M l (i+j+1) i j = gx l (i+j)` (paper: "taking `n=k+1`"). -/
+/-- Boundary value: `M l (i+j+1) i j = gx l (i+j)` . -/
 lemma M_succ_eq (hl0 : 0 < l) (hl1 : l < 1) (i j : ℕ) : M l (i + j + 1) i j = gx l (i + j) := by
   rw [M_closed l hl0 hl1 (show i + j < i + j + 1 by omega),
     show i + j + 1 - 1 - (i + j) = 0 by omega, show i + j + 1 - 1 = i + j by omega, gy_zero,
     show ((i + j + 1 : ℕ) : ℝ) - 1 = ((i + j : ℕ) : ℝ) by push_cast; ring,
     div_self (by positivity : ((i + j : ℕ) : ℝ) + l ≠ 0), one_mul, one_mul]
 
-/-- `M` is nonincreasing in `n` (paper: `R_{n+1}(k)/R_n(k) < 1`). -/
+/-- `M` is nonincreasing in `n`; the strict form is `M_succ_lt`. -/
 lemma M_step (hl0 : 0 < l) (hl1 : l < 1) (i j n : ℕ) (h : i + j < n) :
     M l (n + 1) i j ≤ M l n i j := by
   have hnpos : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast (by omega : 1 ≤ n)
@@ -114,7 +114,7 @@ lemma M_step (hl0 : 0 < l) (hl1 : l < 1) (i j n : ℕ) (h : i + j < n) :
     nlinarith [hKl, hNKl, hN, hNK]
   exact mul_le_of_le_one_right hbase hfac
 
-/-- **Uniform envelope** (paper: `M_n[i,j] ≤ x_{i+j}`): the majorant entries are
+/-- **Uniform envelope** `M_n[i,j] ≤ x_{i+j}`: the majorant entries are
 bounded, uniformly in `n`, by the eigenvector. -/
 lemma M_le_gx (hl0 : 0 < l) (hl1 : l < 1) (i j n : ℕ) : M l n i j ≤ gx l (i + j) := by
   rcases Nat.lt_or_ge (i + j) n with hn | hn

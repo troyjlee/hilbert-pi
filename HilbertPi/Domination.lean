@@ -20,7 +20,7 @@ namespace HilbertPi
 
 open Real Finset
 
-/-- The half-Hilbert matrix (paper eq. (2), with parameter `λ = 1/2`). -/
+/-- The half-Hilbert matrix (paper Corollary `half-norm`, with parameter `λ = 1/2`). -/
 noncomputable def T (n i j : ℕ) : ℝ :=
   if i + j < n then 1 / ((i : ℝ) + (j : ℝ) + 1 / 2) else 0
 

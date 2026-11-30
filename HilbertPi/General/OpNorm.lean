@@ -11,7 +11,7 @@ import HilbertPi.General.SharpLarge
 # The operator norm of `H_λ`: `‖H_λ‖ = π csc(πλ)` and `‖H_λ‖ = π`
 
 This file introduces the norm of the generalized Hilbert matrix
-`H_λ[i,j] = 1/(i+j+λ)` in the form used in the paper (Section 1): the supremum
+`H_λ[i,j] = 1/(i+j+λ)` as a real number, by the definition of paper Section 2: the supremum
 of the bilinear form over *finitely supported* unit vectors,
 
   `opNorm λ = sup { ∑_{i,j<N} u_i v_j /(i+j+λ) : ∑_{i<N} u_i² = ∑_{j<N} v_j² = 1 }`,
@@ -47,8 +47,9 @@ def bilinValues (lam : ℝ) : Set ℝ :=
     ∑ j ∈ range N, v j ^ 2 = 1 ∧
     c = ∑ i ∈ range N, ∑ j ∈ range N, u i * v j / ((i : ℝ) + (j : ℝ) + lam)}
 
-/-- **`‖H_λ‖`** (paper Section 1): the supremum of the bilinear form of `H_λ`
-over finitely supported unit vectors. -/
+/-- **`‖H_λ‖`** (paper Section 2) as a real number: the supremum of the bilinear form of
+`H_λ` over finitely supported unit vectors. It agrees with `matNorm (hilbert λ)` whenever the
+form has a finite bound (`matNorm_hilbert`). -/
 noncomputable def opNorm (lam : ℝ) : ℝ := sSup (bilinValues lam)
 
 lemma bilinValues_nonempty (lam : ℝ) : (bilinValues lam).Nonempty :=
@@ -391,8 +392,8 @@ def bilinValuesL2 (lam : ℝ) : Set ℝ :=
 
 /-- **The norm is attained on `ℓ²`** (paper Prop. `exact-eig`): for
 `0 < λ < 1/2` the value `π csc(πλ)` is the *greatest* value of the `ℓ²`
-bilinear form of `H_λ` at unit vectors, and it is realized at the normalized
-eigenvector `gx λ / ‖gx λ‖`. -/
+bilinear form of `H_λ` at unit vectors. (It is realized at the normalized eigenvector
+`gx λ / ‖gx λ‖`; see `matNorm_hilbert_attained`.) -/
 theorem schur_norm_attained_l2 (hl0 : 0 < l) (hl1 : l < 1 / 2) :
     IsGreatest (bilinValuesL2 l) (π / Real.sin (π * l)) := by
   have hl1' : l < 1 := by linarith

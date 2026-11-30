@@ -6,7 +6,7 @@ Authors: Troy Lee
 import HilbertPi.General.Sequence
 
 /-!
-# The convolution identity `∑_{i≤m} gx i * gy (m-i) = 1` (paper eq. (16))
+# The convolution identity `∑_{i≤m} gx i * gy (m-i) = 1` (paper eq. `conv-gen`)
 
 Proved by the discrete form of the identity `((1-z) f h)' = 0` for
 `f = (1-z)^{-l}`, `h = (1-z)^{l-1}`: the two ratio identities
@@ -102,7 +102,7 @@ lemma C_succ (m : ℕ) : C l (m + 1) = C l m := by
   have hm : ((m : ℝ) + 1) ≠ 0 := by positivity
   exact mul_left_cancel₀ hm hkey
 
-/-- **The convolution identity** (paper eq. (16)):
+/-- **The convolution identity** (paper eq. `conv-gen`):
 `∑_{i≤m} gx i * gy (m-i) = 1`. -/
 theorem conv (m : ℕ) : ∑ i ∈ range (m + 1), gx l i * gy l (m - i) = 1 := by
   have h : C l m = 1 := by

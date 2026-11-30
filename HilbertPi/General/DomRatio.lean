@@ -90,6 +90,30 @@ theorem domRatio_succ_div (h0 : 0 < l) (h1 : l < 1) {n k : ℕ} (h : k < n) :
   field_simp
   ring
 
+/-- The same ratio in factored form: `R_{n+1}(k) / R_n(k) = (1 - λ/(n-k)) (1 + λ/n)`, and
+`1 + λ/n = (1 - λ²/n²) / (1 - λ/n)`. -/
+theorem domRatio_succ_div_eq_mul (h0 : 0 < l) (h1 : l < 1) {n k : ℕ} (h : k < n) :
+    domRatio l (n + 1) k / domRatio l n k = (1 - l / ((n : ℝ) - k)) * (1 + l / n) ∧
+      domRatio l (n + 1) k / domRatio l n k
+        = (1 - l / ((n : ℝ) - k)) / (1 - l / n) * (1 - l ^ 2 / (n : ℝ) ^ 2) := by
+  rw [domRatio_succ_div h0 h1 h]
+  have hn : (k : ℝ) + 1 ≤ n := by exact_mod_cast h
+  have hk : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+  have hN : (n : ℝ) ≠ 0 := by linarith
+  have hnk : (n : ℝ) - k ≠ 0 := by linarith
+  have hnl : (n : ℝ) - l ≠ 0 := by linarith
+  have e : (1 : ℝ) - l / n ≠ 0 := by
+    have : l / n < 1 := by
+      rw [div_lt_one (by linarith)]
+      linarith
+    linarith
+  constructor
+  · field_simp
+    ring
+  · rw [div_mul_eq_mul_div, eq_div_iff e]
+    field_simp
+    ring
+
 /-- `R_n(k)` is strictly decreasing in `n` (paper Theorem `dom-gen`). -/
 theorem domRatio_succ_lt (h0 : 0 < l) (h1 : l < 1) {n k : ℕ} (h : k < n) :
     domRatio l (n + 1) k < domRatio l n k := by
@@ -102,7 +126,68 @@ theorem domRatio_succ_lt (h0 : 0 < l) (h1 : l < 1) {n k : ℕ} (h : k < n) :
   have : 0 < l * (k + l) / (n * ((n : ℝ) - k)) := by positivity
   linarith
 
+/-- `R_n(k)` is the limit of the partial products in its definition. -/
+theorem tendsto_prod_domRatio (h0 : 0 < l) (h1 : l < 1) {n k : ℕ} (h : k < n) :
+    Tendsto (fun N => (∏ t ∈ Ico (n - k) n, (1 - l / (t : ℝ))⁻¹) *
+      ∏ t ∈ Ico n (n + N), (1 - l ^ 2 / (t : ℝ) ^ 2)⁻¹) atTop (𝓝 (domRatio l n k)) := by
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  refine Tendsto.const_mul _ ?_
+  have := (hasProd_euler_tail_inv h0 h1 m).multipliable.hasProd.tendsto_prod_nat
+  refine this.congr fun N => ?_
+  rw [prod_Ico_eq_prod_range, Nat.add_sub_cancel_left]
+  simp only [Nat.cast_add]
+
+/-! ### Strict monotonicity of the entries -/
+
+/-- `M_{n+1}[i,j] < M_n[i,j]` for `i + j < n` (paper Theorem `dom-gen`). -/
+theorem M_succ_lt (h0 : 0 < l) (h1 : l < 1) {n i j : ℕ} (h : i + j < n) :
+    M l (n + 1) i j < M l n i j := by
+  rw [M_eq_domRatio h0 h1 (by omega : i + j < n + 1), M_eq_domRatio h0 h1 h]
+  have hk : (0 : ℝ) < ((i + j : ℕ) : ℝ) + l := by positivity
+  exact mul_lt_mul_of_pos_left
+    (div_lt_div_of_pos_right (domRatio_succ_lt h0 h1 h) hk) (sin_div_pi_pos h0 h1)
+
+/-- `n ↦ M_n[i,j]` is strictly decreasing for `n > i + j` (paper Theorem `dom-gen`). -/
+theorem M_strictAntiOn (h0 : 0 < l) (h1 : l < 1) (i j : ℕ) :
+    StrictAntiOn (fun n => M l n i j) (Set.Ioi (i + j)) := by
+  intro a ha b _ hab
+  have ha' : i + j < a := ha
+  have h : ∀ p, M l (a + (p + 1)) i j < M l a i j := fun p => by
+    induction p with
+    | zero => exact M_succ_lt h0 h1 ha'
+    | succ p ih => exact (M_succ_lt h0 h1 (by omega : i + j < a + (p + 1))).trans ih
+  obtain ⟨p, rfl⟩ : ∃ p, b = a + (p + 1) := ⟨b - a - 1, by omega⟩
+  exact h p
+
 /-! ### The rate, from Bernoulli's inequality -/
+
+/-- `((t-1)/t)^λ ≤ 1 - λ/t` for `t ≥ 1`. -/
+lemma sub_one_div_rpow_le (h0 : 0 < l) (h1 : l < 1) {t : ℕ} (ht : 1 ≤ t) :
+    (((t : ℝ) - 1) / t) ^ l ≤ 1 - l / t := by
+  have h2 : (1 : ℝ) ≤ t := by exact_mod_cast ht
+  have h := one_sub_rpow_le h0 h1 (s := 1 / (t : ℝ)) (by
+    rw [div_le_one (by linarith)]
+    linarith)
+  rw [mul_one_div] at h
+  rwa [sub_div, div_self (by linarith)]
+
+/-- `((t-1)(t+1)/t²)^λ ≤ 1 - λ/t² ≤ 1 - λ²/t²` for `t ≥ 1`. -/
+lemma sub_one_mul_add_one_div_rpow_le (h0 : 0 < l) (h1 : l < 1) {t : ℕ} (ht : 1 ≤ t) :
+    (((t : ℝ) - 1) * (t + 1) / (t : ℝ) ^ 2) ^ l ≤ 1 - l / (t : ℝ) ^ 2 ∧
+      1 - l / (t : ℝ) ^ 2 ≤ 1 - l ^ 2 / (t : ℝ) ^ 2 := by
+  have h2 : (1 : ℝ) ≤ t := by exact_mod_cast ht
+  have hp : (0 : ℝ) < (t : ℝ) ^ 2 := by positivity
+  have h := one_sub_rpow_le h0 h1 (s := 1 / (t : ℝ) ^ 2) (by
+    rw [div_le_one hp]
+    nlinarith)
+  rw [mul_one_div] at h
+  constructor
+  · rwa [show ((t : ℝ) - 1) * (t + 1) / (t : ℝ) ^ 2 = 1 - 1 / (t : ℝ) ^ 2 by
+      field_simp
+      ring]
+  · have h3 : l ^ 2 / (t : ℝ) ^ 2 ≤ l / (t : ℝ) ^ 2 :=
+      div_le_div_of_nonneg_right (by nlinarith) hp.le
+    linarith
 
 /-- `y_m (m/(m+k))^λ ≤ y_{m+k}` for `m ≥ 1`. -/
 lemma gy_mul_rpow_le (h0 : 0 < l) (h1 : l < 1) {m : ℕ} (hm : 1 ≤ m) (k : ℕ) :

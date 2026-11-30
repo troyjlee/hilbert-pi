@@ -9,14 +9,11 @@ import HilbertPi.Sequence
 /-!
 # Sharpness for `λ ≥ 1/2`: `‖H_λ‖ = π` (paper Theorem `sharp-large`)
 
-For `λ ≥ 1/2` the norm is no longer attained, and the lower bound `‖H_λ‖ ≥ π`
-is obtained by using the `ℓ²` eigenvectors `x(μ)` of the `μ < 1/2` case as test
-vectors and letting `μ ↑ 1/2`.
-
-This file builds the ingredients: monotonicity of `gx` in the parameter, the
-identification of `gx (1/2)` with the central-binomial sequence of the warm-up,
-and the convergent constant `D = ∑ gx(1/2)_i/(i+1/4)` used to bound the
-perturbation error.
+This file contains the upper bound `hilbert_le_pi_finite`, the comparison of `gx` in the
+parameter and at `λ = 1/2`, and an earlier proof of the lower bound (`norm_ge_pi_sharp`), which
+uses the `ℓ²` eigenvectors `x(μ)` of the `μ < 1/2` case as test vectors and lets `μ ↑ 1/2`. The
+proof of the paper, with truncated central binomial vectors, is `pi_le_opNorm` in `OpNorm.lean`;
+the results there do not depend on `norm_ge_pi_sharp`.
 -/
 
 namespace HilbertPi.General
@@ -103,7 +100,7 @@ lemma D_summable : Summable (fun i : ℕ => gx (1 / 2 : ℝ) i / ((i : ℝ) + 1 
   exact div_nonneg (gx_pos (1 / 2 : ℝ) (by norm_num) i).le (by positivity)
 
 /-- The separating denominator estimate `(i+¼)(j+¼) ≤ (i+j+μ)(i+j+λ)` for
-`μ, λ ≥ 1/4` (paper: `i+j+¼ = a+b-¼ ≥ max(a,b) ≥ √(ab)`). -/
+`μ, λ ≥ 1/4` (`i+j+¼ = a+b-¼ ≥ max(a,b) ≥ √(ab)`). -/
 lemma denom_sep (i j : ℕ) {μ lam : ℝ} (hμ : 1 / 4 ≤ μ) (hlam : 1 / 4 ≤ lam) :
     ((i : ℝ) + 1 / 4) * ((j : ℝ) + 1 / 4)
       ≤ ((i : ℝ) + (j : ℝ) + μ) * ((i : ℝ) + (j : ℝ) + lam) := by
@@ -111,7 +108,7 @@ lemma denom_sep (i j : ℕ) {μ lam : ℝ} (hμ : 1 / 4 ≤ μ) (hlam : 1 / 4 �
   have hj : (0 : ℝ) ≤ (j : ℝ) := Nat.cast_nonneg _
   nlinarith [hi, hj, hμ, hlam, mul_nonneg hi hj]
 
-/-- **The factored error bound** (paper, simplified): `E(μ,λ) ≤ D²`. -/
+/-- **The factored error bound**: `E(μ,λ) ≤ D²`. -/
 lemma E_le_D_sq {μ lam : ℝ} (hμ4 : 1 / 4 ≤ μ) (hμ : μ ≤ 1 / 2) (hlam : 1 / 4 ≤ lam) :
     ∑' q : ℕ × ℕ, gx μ q.1 * gx μ q.2
         / (((q.1 : ℝ) + (q.2 : ℝ) + μ) * ((q.1 : ℝ) + (q.2 : ℝ) + lam))
@@ -251,7 +248,7 @@ lemma E_summable {μ lam : ℝ} (hμ4 : 1 / 4 ≤ μ) (hμ : μ ≤ 1 / 2) (hlam
   have h2 := mul_le_mul_of_nonneg_left (denom_sep q.1 q.2 hμ4 hlam) hhalfnn
   linarith
 
-/-- **Sharpness for `λ ≥ 1/2`** (paper Theorem `sharp-large`, lower bound): the
+/-- **Sharpness for `λ ≥ 1/2`** (an earlier proof of the lower bound): the
 Rayleigh quotient of `H_λ` at the test vectors `x(μ)` exceeds `π - ε`.  With the
 upper bound `‖H_λ‖ ≤ π` this gives `‖H_λ‖ = π`. -/
 theorem norm_ge_pi_sharp {lam : ℝ} (hlam : 1 / 2 ≤ lam) {ε : ℝ} (hε : 0 < ε) :

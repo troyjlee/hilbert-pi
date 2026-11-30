@@ -8,11 +8,12 @@ import HilbertPi
 /-!
 # The article's statements, as printed
 
-Every clause of every numbered result of *A Combinatorial Proof of Hilbert's Inequality*
-(`monthly.tex`), restated in the article's form and proved from the library in a few lines:
-`S4b` is the second clause of result 4. The `def_*` theorems show that the library's
-definitions are the article's formulas, and the `D` theorems are claims that the article makes
-in the text. The last command checks that everything here uses only the standard axioms.
+Every clause of every lemma, proposition, theorem and corollary of *A Combinatorial Proof of
+Hilbert's Inequality* (`monthly.tex`), restated in the article's form and proved from the
+library in a few lines: `S4b` is the second clause of result 4. The `def_*` theorems show that
+the library's definitions are the article's formulas, and the `D` theorems are claims that the
+article makes in its text, displays and proofs. The last command checks that everything here
+uses only the standard axioms.
 
 Not here: cited history, numerical tables, and the discussion of Landau's theorem.
 -/
@@ -96,6 +97,9 @@ theorem def_R' {l : ℝ} (h0 : 0 < l) (h1 : l < 1) {n : ℕ} (hn : 1 ≤ n) :
   exact (General.hasProd_euler_tail_inv h0 h1 m).multipliable
 -- u_m = (m+λ) x_m y_m
 theorem def_gu (l : ℝ) (m : ℕ) : General.gu l m = (m + l) * General.gx l m * General.gy l m := rfl
+
+-- (lem:wallis) u_m = (m+1/2) x_m²
+theorem def_u (m : ℕ) : u m = ((m : ℝ) + 1 / 2) * x m ^ 2 := rfl
 
 -- the 2 × 2 matrix (1/√2) (1 1; 1 -1)
 theorem def_signMatrix : signMatrix = !![1 / √2, 1 / √2; 1 / √2, -(1 / √2)] := by
@@ -192,25 +196,17 @@ theorem S9b {n i j : ℕ} (h : i + j < n) :
 -- S10 cor:half-norm: ‖T_n‖ ≤ π for every n
 theorem S10 (n : ℕ) : matNorm (fun i j : Fin n => T n i j) ≤ (π : ℝ) := matNorm_T_le n
 
-/-- A square-summable sequence as an element of `ℓ²`. -/
-noncomputable def mk (a : ℕ → ℝ) (ha : Summable fun i => a i ^ 2) : lp (fun _ : ℕ => ℝ) 2 :=
-  ⟨a, memℓp_gen (by simpa using ha)⟩
-
-theorem norm_mk (a : ℕ → ℝ) (ha : Summable fun i => a i ^ 2) :
-    ‖mk a ha‖ = √(∑' i, a i ^ 2) := by
-  rw [← Real.sqrt_sq (norm_nonneg _), lp_norm_sq]; rfl
-
 -- S11a cor:hilbert: for all square-summable a, b: Σ a_i b_j/(i+j+1) ≤ π ‖a‖ ‖b‖
 theorem S11a (a b : ℕ → ℝ) (ha : Summable fun i => a i ^ 2) (hb : Summable fun i => b i ^ 2) :
     ∑' q : ℕ × ℕ, a q.1 * b q.2 / ((q.1 : ℝ) + q.2 + 1)
       ≤ π * √(∑' i, a i ^ 2) * √(∑' i, b i ^ 2) := by
-  have h := hilbert_inequality_l2 (mk a ha) (mk b hb)
-  rw [norm_mk, norm_mk] at h
+  have h := hilbert_inequality_l2 (toL2 a ha) (toL2 b hb)
+  rw [norm_toL2, norm_toL2] at h
   exact (le_abs_self _).trans h
 -- S11b cor:hilbert: the double series converges (absolutely)
 theorem S11b (a b : ℕ → ℝ) (ha : Summable fun i => a i ^ 2) (hb : Summable fun i => b i ^ 2) :
     Summable fun q : ℕ × ℕ => a q.1 * b q.2 / ((q.1 : ℝ) + q.2 + 1) :=
-  hilbert_summable (mk a ha) (mk b hb)
+  hilbert_summable (toL2 a ha) (toL2 b hb)
 
 /-! ## Section 4 (0 < λ < 1) -/
 
@@ -271,9 +267,9 @@ theorem S16c {n k : ℕ} (h : k < n) : General.domRatio l (n + 1) k < General.do
 -- S16d thm:dom-gen: R_n(k) ≤ (n/(n-k-1))^λ for k ≤ n-2
 theorem S16d {n k : ℕ} (h : k + 2 ≤ n) :
     General.domRatio l n k ≤ ((n : ℝ) / ((n : ℝ) - k - 1)) ^ l := General.domRatio_le h0 h1 h
--- S16e thm:dom-gen: "M_n[i,j] decreases ... as n → ∞" (nonincreasing once n > i+j)
-theorem S16e {n i j : ℕ} (h : i + j < n) : General.M l (n + 1) i j ≤ General.M l n i j :=
-  General.M_step l h0 h1 i j n h
+-- S16e thm:dom-gen: "M_n[i,j] decreases ... as n → ∞" (strictly, for n > i+j)
+theorem S16e (i j : ℕ) : StrictAntiOn (fun n => General.M l n i j) (Set.Ioi (i + j)) :=
+  General.M_strictAntiOn h0 h1 i j
 -- S16f thm:dom-gen: "... to (sin(πλ)/π) · 1/(i+j+λ)"
 theorem S16f (i j : ℕ) : Tendsto (fun n => General.M l n i j) atTop
     (𝓝 (Real.sin (π * l) / π * (1 / ((i : ℝ) + j + l)))) := by
@@ -290,9 +286,9 @@ theorem S17c (a b : ℕ → ℝ) (ha : Summable fun i => a i ^ 2) (hb : Summable
     (Summable fun q : ℕ × ℕ => a q.1 * b q.2 / ((q.1 : ℝ) + q.2 + l)) ∧
     ∑' q : ℕ × ℕ, a q.1 * b q.2 / ((q.1 : ℝ) + q.2 + l)
       ≤ π / Real.sin (π * l) * √(∑' i, a i ^ 2) * √(∑' i, b i ^ 2) := by
-  have h := General.schur_inequality_l2 l h0 h1 (mk a ha) (mk b hb)
-  rw [norm_mk, norm_mk] at h
-  exact ⟨General.schur_summable l h0 h1 (mk a ha) (mk b hb), (le_abs_self _).trans h⟩
+  have h := General.schur_inequality_l2 l h0 h1 (toL2 a ha) (toL2 b hb)
+  rw [norm_toL2, norm_toL2] at h
+  exact ⟨General.schur_summable l h0 h1 (toL2 a ha) (toL2 b hb), (le_abs_self _).trans h⟩
 end General
 
 -- S17d thm:main: for λ ≥ 1/2, H_λ ≤ H_{1/2} entrywise
@@ -360,8 +356,8 @@ theorem D4 : (∀ i, 0 < x i) ∧ StrictAnti x := ⟨x_pos, x_strictAnti⟩
 -- D5, eq:ratio-half
 theorem D5 (i : ℕ) : x (i + 1) / x i = (2 * (i : ℝ) + 1) / (2 * i + 2) := by
   rw [x_succ, mul_div_cancel_left₀ _ (x_pos i).ne']
--- D6, Section 3: A_n(n) = 0
-theorem D6 (n : ℕ) : A n n = 0 := A_eq_zero le_rfl
+-- D6, Section 3: A_n(k) = 0 for k ≥ n
+theorem D6 {n k : ℕ} (h : n ≤ k) : A n k = 0 := A_eq_zero h
 -- D7, Section 3: the matrix M_4
 theorem D7 : (Matrix.of fun i j : Fin 4 => M 4 i j) =
     !![175 / 256, 35 / 128, 7 / 32, 5 / 16; 35 / 128, 7 / 32, 5 / 16, 0;
@@ -422,18 +418,14 @@ theorem D19 {l : ℝ} (h0 : 0 < l) (h1 : l < 1) :
 theorem D20 {lam : ℝ} (h0 : 0 < lam) :
     (lam ≤ 1 / 2 → matNorm (hilbert lam) = (π / Real.sin (π * lam) : ℝ)) ∧
       (1 / 2 ≤ lam → matNorm (hilbert lam) = (π : ℝ)) ∧
-      ((∃ w, IsAttainedAt (hilbert lam) w) ↔ lam < 1 / 2) :=
-  ⟨matNorm_hilbert_eq_csc h0, matNorm_hilbert_eq_pi, hilbert_attainedAt_iff h0⟩
+      ((∃ w, IsAttainedAt (hilbert lam) w) ↔ lam < 1 / 2) ∧
+      ((∃ u v : ℕ → ℝ, IsUnitL2 u ∧ IsUnitL2 v ∧
+        ((l2Form (hilbert lam) u v : ℝ) : EReal) = matNorm (hilbert lam)) ↔ lam < 1 / 2) :=
+  ⟨matNorm_hilbert_eq_csc h0, matNorm_hilbert_eq_pi, hilbert_attainedAt_iff h0,
+    hilbert_attained_iff h0⟩
 -- D21, introduction: the half-Hilbert matrix with entries 1/(i+j+1) has norm ≤ π
 theorem D21 (n : ℕ) : matNorm (fun i j : Fin n =>
-    if (i : ℕ) + j < n then 1 / ((i : ℝ) + j + 1) else 0) ≤ (π : ℝ) := by
-  refine (matNorm_mono (B := fun i j : Fin n => T n i j) (fun i j => ?_) fun i j => ?_).trans
-    (matNorm_T_le n)
-  · split_ifs <;> positivity
-  · rw [T]
-    split_ifs
-    · exact one_div_le_one_div_of_le (by positivity) (by linarith)
-    · exact le_rfl
+    if (i : ℕ) + j < n then 1 / ((i : ℝ) + j + 1) else 0) ≤ (π : ℝ) := matNorm_halfHilbert_le n
 -- D22, end of Section 4: π csc(πλ) is decreasing in λ on (0, 1/2]
 theorem D22 : StrictAntiOn (fun l : ℝ => π / Real.sin (π * l)) (Set.Ioc 0 (1 / 2)) :=
   General.csc_strictAntiOn
@@ -443,12 +435,17 @@ theorem D24 (n : ℕ) : matNorm (fun i j : Fin ((n + 1) / 2) => hilbert 1 i j)
 -- D25, Section 6: ‖π M_n‖ = π, for every n ≥ 1
 theorem D25 {n : ℕ} (hn : 1 ≤ n) : matNorm (fun i j : Fin n => π * M n i j) = (π : ℝ) :=
   matNorm_pi_mul_M hn
--- D26, proof of thm:dom-gen: R_{n+1}(k)/R_n(k) = 1 - λ(k+λ)/(n(n-k)) < 1
+-- D26, proof of thm:dom-gen: R_{n+1}(k)/R_n(k), in the four forms of the display, is < 1
 theorem D26 {l : ℝ} (h0 : 0 < l) (h1 : l < 1) {n k : ℕ} (h : k < n) :
     General.domRatio l (n + 1) k / General.domRatio l n k
+        = (1 - l / ((n : ℝ) - k)) / (1 - l / n) * (1 - l ^ 2 / (n : ℝ) ^ 2) ∧
+      General.domRatio l (n + 1) k / General.domRatio l n k
+        = (1 - l / ((n : ℝ) - k)) * (1 + l / n) ∧
+      General.domRatio l (n + 1) k / General.domRatio l n k
         = 1 - l * (k + l) / (n * ((n : ℝ) - k)) ∧
       General.domRatio l (n + 1) k < General.domRatio l n k :=
-  ⟨General.domRatio_succ_div h0 h1 h, General.domRatio_succ_lt h0 h1 h⟩
+  ⟨(General.domRatio_succ_div_eq_mul h0 h1 h).2, (General.domRatio_succ_div_eq_mul h0 h1 h).1,
+    General.domRatio_succ_div h0 h1 h, General.domRatio_succ_lt h0 h1 h⟩
 -- D27, first remark of Section 5: ‖x‖² = Γ(1-2λ)/Γ(1-λ)² for 0 < λ < 1/2
 theorem D27 {l : ℝ} (h0 : 0 < l) (h1 : l < 1 / 2) : HasSum (fun i => General.gx l i ^ 2)
     (Real.Gamma (1 - 2 * l) / Real.Gamma (1 - l) ^ 2) := General.hasSum_gx_sq h0 h1
@@ -457,16 +454,7 @@ theorem D27b : Tendsto (fun l : ℝ => π * (1 - 2 * l) * ∑' i, General.gx l i
     (𝓝[<] (1 / 2)) (𝓝 1) := General.tendsto_mul_tsum_gx_sq
 -- D28, first remark of Section 5: at λ = 1/2, x_i² ~ 1/(π i), and Σ x_i² diverges
 theorem D28 : Tendsto (fun i : ℕ => (i : ℝ) * x i ^ 2) atTop (𝓝 (1 / π)) ∧
-    ¬ Summable fun i => x i ^ 2 := by
-  refine ⟨?_, x_sq_not_summable⟩
-  have h1 : Tendsto (fun i : ℕ => x i ^ 2) atTop (𝓝 0) := by
-    refine squeeze_zero (fun i => sq_nonneg _) (fun i => (x_sq_le i).trans ?_)
-      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-    exact one_div_le_one_div_of_le (by positivity) (by linarith [(Nat.cast_nonneg i : (0:ℝ) ≤ i)])
-  have h2 := wallis.2.1.sub (h1.const_mul (1 / 2))
-  simp only [mul_zero, sub_zero] at h2
-  refine h2.congr fun i => ?_
-  rw [u]; ring
+    ¬ Summable fun i => x i ^ 2 := ⟨tendsto_mul_x_sq, x_sq_not_summable⟩
 -- D29, proof of prop:exact-eig, with F(a) = Σ_j x_j/(j+a): the series converges,
 -- (a+1-λ) F(a+1) = a F(a) (eq:F-rec), F(i+λ) = F(λ) x_i, and F(N) = 1/(N y_N)
 theorem D29 {l : ℝ} (h0 : 0 < l) (h1 : l < 1) (F : ℝ → ℝ)
@@ -533,12 +521,8 @@ theorem D39 {lam : ℝ} (h : 1 / 2 ≤ lam) (i : ℕ) :
 theorem D40 {l : ℝ} (h0 : 0 < l) (h1 : l < 1) :
     (Multipliable fun t : ℕ => 1 - l ^ 2 / ((t : ℝ) + 1) ^ 2) ∧
       Real.sin (π * l) / π = l * ∏' t : ℕ, (1 - l ^ 2 / ((t : ℝ) + 1) ^ 2) := by
-  have h := General.multipliable_euler_tail l 1
-  have h2 := General.tprod_euler_tail h0 h1 0
-  rw [General.gu_zero] at h2
-  simp only [zero_add, Nat.cast_one, add_comm (1 : ℝ)] at h h2
-  refine ⟨h, ?_⟩
-  rw [h2, mul_div_cancel₀ _ h0.ne']
+  refine ⟨?_, General.sin_div_pi_eq_tprod h0 h1⟩
+  simpa only [Nat.cast_one, add_comm (1 : ℝ)] using General.multipliable_euler_tail l 1
 -- D41, proof of thm:dom-half and of thm:dom-gen: u_{n-1}/(k+λ) ≤ M_n[i,j]
 theorem D41 {n i j : ℕ} (h : i + j < n) :
     u (n - 1) / ((i : ℝ) + j + 1 / 2) ≤ M n i j ∧
@@ -592,6 +576,146 @@ theorem D46 {l : ℝ} (h0 : 0 < l) (h1 : l < 1) :
       ∀ a : ℝ, 1 ≤ a → (a + l - 1) ^ l ≤ General.gammaRatio l a ∧ General.gammaRatio l a ≤ a ^ l :=
   ⟨General.gammaRatio_monotoneOn h0, fun _ ha =>
     ⟨General.le_gammaRatio h0 h1 (by linarith), General.gammaRatio_le h0 h1 (by linarith)⟩⟩
+-- D47, Section 2: "Hilbert's inequality is exactly the statement ‖H‖ ≤ π"
+theorem D47 : matNorm (hilbert 1) ≤ ((π : ℝ) : EReal) ↔
+    ∀ a b : ℕ → ℝ, Summable (fun i => a i ^ 2) → Summable (fun i => b i ^ 2) →
+      (Summable fun q : ℕ × ℕ => a q.1 * b q.2 / ((q.1 : ℝ) + q.2 + 1)) ∧
+      ∑' q : ℕ × ℕ, a q.1 * b q.2 / ((q.1 : ℝ) + q.2 + 1)
+        ≤ π * √(∑' i, a i ^ 2) * √(∑' i, b i ^ 2) := matNorm_hilbert_le_iff one_pos π
+-- D48, Section 2: for a bounded matrix the pairing converges on ℓ² (so D2 is not about junk values)
+theorem D48 (B : ℕ → ℕ → ℝ) (C : ℝ) (hC : matNorm B ≤ (C : EReal)) (u v : ℕ → ℝ)
+    (hu : Summable fun i => u i ^ 2) (hv : Summable fun i => v i ^ 2) :
+    (∀ i, Summable fun j => B i j * v j) ∧ Summable fun i => u i * ∑' j, B i j * v j :=
+  ⟨fun i => summable_row hC hv i, summable_l2Form (bound_nonneg hC) hC hu hv⟩
+-- D49, Section 3: x_0 = 1, x_1 = 1/2, x_2 = 3/8, x_3 = 5/16
+theorem D49 : x 0 = 1 ∧ x 1 = 1 / 2 ∧ x 2 = 3 / 8 ∧ x 3 = 5 / 16 := x_values
+-- D50, proof of prop:conv-half: Σ x_i z^i = (1-z)^{-1/2}, and
+-- (-1)^i binom(-1/2, i) = binom(2i,i)/4^i
+theorem D50 : (∀ z : ℝ, |z| < 1 → HasSum (fun i => x i * z ^ i) ((1 - z) ^ (-(1 / 2 : ℝ)))) ∧
+    ∀ i : ℕ, (-1) ^ i * Ring.choose (-(1 / 2 : ℝ)) i = x i :=
+  ⟨fun _ hz => hasSum_x_mul_pow hz, fun i => (x_eq_choose i).symm⟩
+-- D51, Section 3: M_n is symmetric
+theorem D51 (n i j : ℕ) : M n i j = M n j i := M_symm n i j
+-- D52, proofs of thm:eig-half and thm:eig-gen: F(i) = Σ_j A_n(i+j) x_j = x_i + ... + x_{n-1}
+theorem D52 (n i : ℕ) : ∑ j ∈ range n, A n (i + j) * x j = ∑ s ∈ Ico i n, x s ∧
+    ∀ l : ℝ, ∑ j ∈ range n, General.A l n (i + j) * General.gx l j
+      = ∑ s ∈ Ico i n, General.gx l s :=
+  ⟨sum_A_mul_x n i, fun l => General.sum_A_mul_gx l n i⟩
+-- D53, proof of prop:extremal: with c_k = Σ x_i x_j over 0 ≤ i, j ≤ n-1, i+j = k:
+-- c_k = 1 for k ≤ n-1, c_k > 0 for n ≤ k ≤ 2n-2, and Σ c_k h_k = ⟨x, Bx⟩
+theorem D53 (n : ℕ) (c : ℕ → ℝ) (hc : ∀ k, c k =
+    ∑ p ∈ (range n ×ˢ range n).filter (fun p => p.1 + p.2 = k), x p.1 * x p.2) (h : ℕ → ℝ) :
+    (∀ k, k < n → c k = 1) ∧ (∀ k, n ≤ k → k + 2 ≤ 2 * n → 0 < c k) ∧
+      ∑ k ∈ range (2 * n - 1), c k * h k
+        = ∑ i ∈ range n, ∑ j ∈ range n, x i * h (i + j) * x j := by
+  obtain rfl : c = convCoeff n := funext hc
+  exact ⟨fun _ => convCoeff_eq_one, fun _ => convCoeff_pos, sum_convCoeff_mul n h⟩
+-- D54, proof of prop:extremal: if the first-row sum equals Σ x_m², then h_k = 0 for k ≥ n,
+-- Bx = x, and h_i = x_i - Σ_{j=1}^{n-1-i} h_{i+j} x_j
+theorem D54 {n : ℕ} (hn : 1 ≤ n) (h : ℕ → ℝ) (hB : matNorm (fun i j : Fin n => h (i + j)) ≤ 1)
+    (hk : ∀ k, n ≤ k → k ≤ 2 * n - 2 → 0 ≤ h k)
+    (heq : ∑ k ∈ range n, h k = ∑ m ∈ range n, x m ^ 2) :
+    (∀ k, n ≤ k → k + 2 ≤ 2 * n → h k = 0) ∧
+      (∀ i, i < n → ∑ j ∈ range n, h (i + j) * x j = x i) ∧
+      ∀ i, i < n → h i = x i - ∑ j ∈ Icc 1 (n - 1 - i), h (i + j) * x j :=
+  profile_recursion (admissible hn h hB hk) heq
+-- D55, after prop:extremal: x_m² ≥ 1/(π(m+1/2)), "with equality in the limit" (S8b)
+theorem D55 (m : ℕ) : 1 / (π * ((m : ℝ) + 1 / 2)) ≤ x m ^ 2 := one_div_le_x_sq m
+-- D56, Section 3: Wallis's product π/2 = Π_{k≥1} (2k/(2k-1)) (2k/(2k+1))
+theorem D56 : Tendsto
+    (fun m : ℕ => ∏ k ∈ Icc 1 m, 2 * (k : ℝ) / (2 * k - 1) * (2 * k / (2 * k + 1)))
+    atTop (𝓝 (π / 2)) := tendsto_wallis_product
+-- D57, proof of lem:wallis: u_{m+1}/u_m = (4m²+8m+3)/(4m²+8m+4) < 1; 2u_m = Π (2k-1)(2k+1)/(2k)²
+theorem D57 (m : ℕ) : (u (m + 1) / u m = (4 * (m : ℝ) ^ 2 + 8 * m + 3) / (4 * m ^ 2 + 8 * m + 4) ∧
+      u (m + 1) / u m < 1) ∧
+    2 * u m = ∏ k ∈ Icc 1 m, (2 * (k : ℝ) - 1) * (2 * k + 1) / (2 * k) ^ 2 :=
+  ⟨u_succ_div m, two_mul_u_eq_prod m⟩
+-- D58, proof of cor:half-norm, end of Section 3, Section 6: 0 ≤ (1/π) T_n ≤ M_n, strictly for
+-- i+j ≤ n-1, and T_n ≤ π M_n, entrywise
+theorem D58 (n i j : ℕ) : 0 ≤ 1 / π * T n i j ∧ 1 / π * T n i j ≤ M n i j ∧
+    (i + j < n → 1 / π * T n i j < M n i j) ∧ T n i j ≤ π * M n i j :=
+  ⟨mul_nonneg (by positivity) (T_nonneg n i j), one_div_pi_mul_T_le_M n i j,
+    one_div_pi_mul_T_lt_M, T_le_pi_mul_M n i j⟩
+-- D59, proof of cor:hilbert: the first two steps of the display
+theorem D59 (N : ℕ) (a b : ℕ → ℝ) (ha : ∀ i, 0 ≤ a i) (hb : ∀ i, 0 ≤ b i) :
+    ∑ i ∈ range N, ∑ j ∈ range N, a i * b j / ((i : ℝ) + j + 1)
+        ≤ ∑ i ∈ range N, ∑ j ∈ range N, a i * b j / ((i : ℝ) + j + 1 / 2) ∧
+      ∑ i ∈ range N, ∑ j ∈ range N, a i * b j / ((i : ℝ) + j + 1 / 2)
+        = ∑ i ∈ range N, ∑ j ∈ range N, a i * T (2 * N) i j * b j := sum_div_add_one_le N a b ha hb
+-- D60, Section 4: for λ = 1/2 the matrices M_n and T_n are those of Section 3
+theorem D60 (n i j : ℕ) : General.M (1 / 2) n i j = M n i j ∧ General.T (1 / 2) n i j = T n i j :=
+  ⟨General.M_half_eq n i j, General.T_half_eq n i j⟩
+-- D61, Section 4: swapping x and y produces the correlations for 1-λ, and π csc(πλ) is symmetric
+theorem D61 (l : ℝ) (n k : ℕ) :
+    General.A (1 - l) n k = ∑ t ∈ range (n - k), General.gx l t * General.gy l (t + k) ∧
+      π / Real.sin (π * (1 - l)) = π / Real.sin (π * l) :=
+  ⟨General.A_one_sub l n k, General.csc_one_sub l⟩
+-- D62, proof of lem:euler (ii): (m+1)^{1-λ} x_m is nonincreasing
+theorem D62 {l : ℝ} (h0 : 0 < l) (h1 : l < 1) (m : ℕ) :
+    ((m : ℝ) + 2) ^ (1 - l) * General.gx l (m + 1) ≤ ((m : ℝ) + 1) ^ (1 - l) * General.gx l m :=
+  General.rpow_mul_gx_succ_le h0 h1 m
+-- D63, proof of thm:dom-gen: for t ≥ 2, 1 - λ/t ≥ ((t-1)/t)^λ and
+-- 1 - λ²/t² ≥ 1 - λ/t² ≥ ((t-1)(t+1)/t²)^λ
+theorem D63 {l : ℝ} (h0 : 0 < l) (h1 : l < 1) {t : ℕ} (ht : 2 ≤ t) :
+    (((t : ℝ) - 1) / t) ^ l ≤ 1 - l / t ∧
+      1 - l / (t : ℝ) ^ 2 ≤ 1 - l ^ 2 / (t : ℝ) ^ 2 ∧
+      (((t : ℝ) - 1) * (t + 1) / (t : ℝ) ^ 2) ^ l ≤ 1 - l / (t : ℝ) ^ 2 :=
+  ⟨General.sub_one_div_rpow_le h0 h1 (by omega),
+    (General.sub_one_mul_add_one_div_rpow_le h0 h1 (by omega)).2,
+    (General.sub_one_mul_add_one_div_rpow_le h0 h1 (by omega)).1⟩
+-- D64, Section 4: "of which Wallis's product is the case λ = 1/2", factor by factor
+theorem D64 {k : ℕ} (hk : 1 ≤ k) : 1 - (1 / 2 : ℝ) ^ 2 / (k : ℝ) ^ 2
+    = (2 * (k : ℝ) / (2 * k - 1) * (2 * k / (2 * k + 1)))⁻¹ := General.euler_factor_half hk
+-- D65, thm:dom-gen: R_n(k) is the limit of the partial products in its definition
+theorem D65 {l : ℝ} (h0 : 0 < l) (h1 : l < 1) {n k : ℕ} (h : k < n) :
+    Tendsto (fun N => (∏ t ∈ Ico (n - k) n, (1 - l / (t : ℝ))⁻¹) *
+      ∏ t ∈ Ico n (n + N), (1 - l ^ 2 / (t : ℝ) ^ 2)⁻¹) atTop (𝓝 (General.domRatio l n k)) :=
+  General.tendsto_prod_domRatio h0 h1 h
+-- D66, end of Section 4: "the limiting norm": ‖T_{n,λ}‖ → ‖H_λ‖
+theorem D66 {l : ℝ} (h0 : 0 < l) :
+    Tendsto (fun n => matNorm (fun i j : Fin n => General.T l n i j)) atTop
+      (𝓝 (matNorm (hilbert l))) := General.tendsto_matNorm_T h0
+-- D67, remarks of Section 5: ‖x‖² = ₂F₁(λ,λ;1;1), and F(a) = (1/a) ₂F₁(λ,a;a+1;1)
+theorem D67 (l : ℝ) : ∑' i, General.gx l i ^ 2 = ordinaryHypergeometric (𝔸 := ℝ) l l 1 (1 : ℝ) ∧
+    ∀ a : ℝ, 0 < a → ∑' j : ℕ, General.gx l j / ((j : ℝ) + a)
+      = 1 / a * ordinaryHypergeometric (𝔸 := ℝ) l a (a + 1) (1 : ℝ) :=
+  ⟨General.tsum_gx_sq_eq_hypergeometric l, fun _ ha => General.rowSum_eq_hypergeometric l ha⟩
+-- D68, proof of prop:exact-eig: the telescoping identity, F is decreasing, N x_N y_N → sin(πλ)/π
+theorem D68 {l : ℝ} (h0 : 0 < l) (h1 : l < 1) :
+    (∀ (j : ℕ) (a : ℝ), 0 < a →
+      (j : ℝ) * General.gx l j / (j + a)
+          - ((j + 1 : ℕ) : ℝ) * General.gx l (j + 1) / ((j + 1 : ℕ) + a)
+        = (a + 1 - l) * (General.gx l j / (j + (a + 1))) - a * (General.gx l j / (j + a))) ∧
+    (∀ a b : ℝ, 0 < a → a ≤ b → ∑' j : ℕ, General.gx l j / ((j : ℝ) + b)
+      ≤ ∑' j : ℕ, General.gx l j / ((j : ℝ) + a)) ∧
+    Tendsto (fun N : ℕ => (N : ℝ) * General.gx l N * General.gy l N) atTop
+      (𝓝 (Real.sin (π * l) / π)) :=
+  ⟨fun j _ ha => (General.gx_div_telescope j ha).symm, fun _ _ ha hab =>
+    General.rowSum_anti h0 h1 ha hab, General.tendsto_mul_gx_mul_gy h0⟩
+-- D69, proof of thm:sharp-large: Σ_{k<n} 1/(k+λ) ≤ Σ_{i,j<n} w_i w_j/(i+j+λ)
+theorem D69 {lam : ℝ} (h : 1 / 2 ≤ lam) (n : ℕ) :
+    ∑ k ∈ range n, 1 / ((k : ℝ) + lam)
+      ≤ ∑ i ∈ range n, ∑ j ∈ range n, x i * x j / ((i : ℝ) + j + lam) :=
+  General.sum_inv_le_bilin (by linarith) n
+-- D70, proof of prop:not-attained: the series converge absolutely, and
+-- π - ⟨u, H_λ v⟩ ≥ (1/2) Σ H_λ[i,j] w_i w_j (u_i/w_i - v_j/w_j)²
+theorem D70 {lam : ℝ} (h : 1 / 2 ≤ lam) (u v : ℕ → ℝ)
+    (hu : Summable fun i => u i ^ 2) (hu1 : ∑' i, u i ^ 2 = 1)
+    (hv : Summable fun i => v i ^ 2) (hv1 : ∑' i, v i ^ 2 = 1) :
+    (Summable fun q : ℕ × ℕ => u q.1 * v q.2 / ((q.1 : ℝ) + q.2 + lam)) ∧
+    (Summable fun q : ℕ × ℕ => hilbert lam q.1 q.2 * (x q.1 * x q.2)
+      * (u q.1 / x q.1 - v q.2 / x q.2) ^ 2) ∧
+    1 / 2 * ∑' q : ℕ × ℕ, hilbert lam q.1 q.2 * (x q.1 * x q.2)
+        * (u q.1 / x q.1 - v q.2 / x q.2) ^ 2
+      ≤ π - ∑' q : ℕ × ℕ, u q.1 * v q.2 / ((q.1 : ℝ) + q.2 + lam) :=
+  ⟨General.summable_hilbert_of_half_le h hu hv,
+    General.half_tsum_defect_le h ⟨hu, hu1⟩ ⟨hv, hv1⟩⟩
+-- D71, Section 6: the summand of lem:gosper-gen is a hypergeometric term
+theorem D71 {l : ℝ} (h0 : 0 < l) (h1 : l < 1) (t k : ℕ) :
+    General.gy l (t + 1) * General.gx l (t + 1 + k) / (((t + 1 : ℕ) : ℝ) + k + 1)
+        / (General.gy l t * General.gx l (t + k) / ((t : ℝ) + k + 1))
+      = ((t : ℝ) + 1 - l) * (t + k + l) / ((t + 1) * (t + k + 2)) :=
+  General.gosper_term_ratio h0 h1 t k
 
 end PaperCheck
 

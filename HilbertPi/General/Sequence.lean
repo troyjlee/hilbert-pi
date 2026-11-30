@@ -29,11 +29,11 @@ noncomputable def gy (i : ℕ) : ℝ := ∏ t ∈ range i, ((t : ℝ) + 1 - l) /
 lemma gx_zero : gx l 0 = 1 := by simp [gx]
 lemma gy_zero : gy l 0 = 1 := by simp [gy]
 
-/-- Ratio identity for `gx` (paper eq. (14)). -/
+/-- Ratio identity for `gx` (paper eq. `ratio-gen`). -/
 lemma gx_succ (i : ℕ) : gx l (i + 1) = gx l i * (((i : ℝ) + l) / ((i : ℝ) + 1)) := by
   rw [gx, gx, Finset.prod_range_succ]
 
-/-- Ratio identity for `gy` (paper eq. (14)). -/
+/-- Ratio identity for `gy` (paper eq. `ratio-gen`). -/
 lemma gy_succ (i : ℕ) : gy l (i + 1) = gy l i * (((i : ℝ) + 1 - l) / ((i : ℝ) + 1)) := by
   rw [gy, gy, Finset.prod_range_succ]
 
