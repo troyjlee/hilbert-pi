@@ -283,15 +283,17 @@ theorem S17e {lam : ℝ} (h : 1 / 2 ≤ lam) : matNorm (hilbert lam) ≤ (π : �
 
 /-! ## Section 5 -/
 
+-- S18a prop:exact-eig: for 0 < λ < 1, Σ_j x_j/(i+j+λ) = (π/sin πλ) x_i, with convergence
+theorem S18a {l : ℝ} (h0 : 0 < l) (h1 : l < 1) (i : ℕ) :
+    HasSum (fun j : ℕ => General.gx l j / ((i : ℝ) + j + l))
+      (π / Real.sin (π * l) * General.gx l i) := General.hasSum_gx_div h0 h1 i
+
 section Small
 variable {l : ℝ} (h0 : 0 < l) (h1 : l < 1 / 2)
 include h0 h1
 
--- S18a prop:exact-eig: x is square-summable
-theorem S18a : Summable fun i => General.gx l i ^ 2 := General.gx_sq_summable l h0 h1
--- S18b prop:exact-eig: Σ_j x_j/(i+j+λ) = (π/sin πλ) x_i for every i, with convergence
-theorem S18b (i : ℕ) : HasSum (fun j : ℕ => General.gx l j / ((i : ℝ) + j + l))
-    (π / Real.sin (π * l) * General.gx l i) := General.hasSum_gx_div h0 (by linarith) i
+-- S18b prop:exact-eig: for 0 < λ < 1/2, x is square-summable
+theorem S18b : Summable fun i => General.gx l i ^ 2 := General.gx_sq_summable l h0 h1
 -- S18c prop:exact-eig: ‖H_λ‖ = π csc(πλ)
 theorem S18c : matNorm (hilbert l) = (π / Real.sin (π * l) : ℝ) :=
   (matNorm_hilbert_attained h0 h1).1
@@ -390,11 +392,11 @@ theorem D17 (l : ℝ) (m : ℕ) :
     ∑ i ∈ range (m + 1), General.gx l i * General.gy l (m - i) = 1 := General.conv l m
 -- D18, Section 4: M_n is symmetric
 theorem D18 (l : ℝ) (n i j : ℕ) : General.M l n i j = General.M l n j i := General.M_symm l n i j
--- D19, Section 5: M_{k+1}[i,j] = x_k when i+j = k, and M_n[i,j] ≤ x_{i+j} for all n
-theorem D19 {l : ℝ} (h0 : 0 < l) (h1 : l < 1) (i j n : ℕ) :
-    General.M l (i + j + 1) i j = General.gx l (i + j) ∧
-      General.M l n i j ≤ General.gx l (i + j) :=
-  ⟨General.M_succ_eq l h0 h1 i j, General.M_le_gx l h0 h1 i j n⟩
+-- D19, proof of prop:exact-eig: (1-λ) Σ_{j<N} x_j/(j+1) = 1 - x_N, and x_j → 0
+theorem D19 {l : ℝ} (h0 : 0 < l) (h1 : l < 1) :
+    (∀ N, (1 - l) * ∑ j ∈ range N, General.gx l j / ((j : ℝ) + 1) = 1 - General.gx l N) ∧
+      Tendsto (General.gx l) atTop (𝓝 0) :=
+  ⟨General.sum_gx_div_add_one, General.tendsto_gx h0 h1⟩
 -- D20: the summary at the end of Section 5
 theorem D20 {lam : ℝ} (h0 : 0 < lam) :
     (lam ≤ 1 / 2 → matNorm (hilbert lam) = (π / Real.sin (π * lam) : ℝ)) ∧
@@ -444,10 +446,18 @@ theorem D28 : Tendsto (fun i : ℕ => (i : ℝ) * x i ^ 2) atTop (𝓝 (1 / π))
   simp only [mul_zero, sub_zero] at h2
   refine h2.congr fun i => ?_
   rw [u]; ring
--- D29, last remark of Section 5: the identity of S18b for every 0 < λ < 1
-theorem D29 {l : ℝ} (h0 : 0 < l) (h1 : l < 1) (i : ℕ) :
-    HasSum (fun j : ℕ => General.gx l j / ((i : ℝ) + j + l))
-      (π / Real.sin (π * l) * General.gx l i) := General.hasSum_gx_div h0 h1 i
+-- D29, proof of prop:exact-eig, with F(a) = Σ_j x_j/(j+a): the series converges,
+-- (a+1-λ) F(a+1) = a F(a) (eq:F-rec), F(i+λ) = F(λ) x_i, and F(N) = 1/(N y_N)
+theorem D29 {l : ℝ} (h0 : 0 < l) (h1 : l < 1) (F : ℝ → ℝ)
+    (hF : F = fun a => ∑' j : ℕ, General.gx l j / ((j : ℝ) + a)) :
+    (∀ a, 0 < a → Summable fun j : ℕ => General.gx l j / ((j : ℝ) + a)) ∧
+      (∀ a, 0 < a → (a + 1 - l) * F (a + 1) = a * F a) ∧
+      (∀ i : ℕ, F (i + l) = F l * General.gx l i) ∧
+      ∀ N : ℕ, 1 ≤ N → F N = 1 / (N * General.gy l N) := by
+  subst hF
+  exact ⟨fun _ ha => General.summable_gx_div_add h0 h1 ha,
+    fun _ ha => General.rowSum_add_one h0 h1 ha, General.rowSum_add_self h0 h1,
+    fun _ hN => General.rowSum_natCast h0 h1 hN⟩
 -- D29b, last remark of Section 5: x ∉ ℓ² for λ ≥ 1/2
 theorem D29b {l : ℝ} (h : 1 / 2 ≤ l) : ¬ Summable fun i => General.gx l i ^ 2 :=
   General.gx_sq_not_summable h
@@ -474,13 +484,36 @@ theorem D35 {l : ℝ} (h0 : 0 < l) (h1 : l < 1) (k : ℕ) :
 -- D36, last remark of Section 5: π csc(πλ) > π for 1/2 < λ < 1
 theorem D36 {l : ℝ} (h : 1 / 2 < l) (h1 : l < 1) : π < π / Real.sin (π * l) :=
   General.pi_lt_csc h h1
--- D37, last remark of Section 5: B(i+λ, 1-λ) = Γ(i+λ)Γ(1-λ)/Γ(i+1) = π csc(πλ) x_i
-theorem D37 {l : ℝ} (h0 : 0 < l) (i : ℕ) :
-    Real.Gamma (i + l) * Real.Gamma (1 - l) / Real.Gamma (i + 1)
-      = π / Real.sin (π * l) * General.gx l i := by
-  rw [General.gx_eq_Gamma l h0, ← Real.Gamma_mul_Gamma_one_sub]
-  have := (Real.Gamma_pos_of_pos h0).ne'
+-- D37, proof of prop:exact-eig: (N+λ) x_N y_N = λ Π_{t≤N} (1 - λ²/t²) = λ M_{N+1}[0,0],
+-- which tends to sin(πλ)/π
+theorem D37 {l : ℝ} (h0 : 0 < l) (h1 : l < 1) :
+    (∀ N : ℕ, ((N : ℝ) + l) * General.gx l N * General.gy l N
+        = l * ∏ t ∈ range N, (1 - l ^ 2 / ((t : ℝ) + 1) ^ 2)) ∧
+      (∀ N : ℕ, ((N : ℝ) + l) * General.gx l N * General.gy l N
+        = l * General.M l (N + 1) 0 0) ∧
+      Tendsto (fun N : ℕ => ((N : ℝ) + l) * General.gx l N * General.gy l N) atTop
+        (𝓝 (Real.sin (π * l) / π)) := by
+  refine ⟨General.mul_gx_mul_gy_eq_prod, fun N => ?_, General.tendsto_add_mul_gx_mul_gy l⟩
+  rw [General.M_closed l h0 h1 (by omega)]
+  simp
   field_simp
+-- D38, proof of prop:exact-eig: N/(N+1-λ) ≤ F(λ) N x_N y_N ≤ 1
+theorem D38 {l : ℝ} (h0 : 0 < l) (h1 : l < 1) (N : ℕ) :
+    (N : ℝ) / (N + 1 - l) ≤ (∑' j : ℕ, General.gx l j / ((j : ℝ) + l)) *
+        (N * General.gx l N * General.gy l N) ∧
+      (∑' j : ℕ, General.gx l j / ((j : ℝ) + l)) * (N * General.gx l N * General.gy l N) ≤ 1 := by
+  rw [add_sub_assoc]
+  exact General.rowSum_squeeze h0 h1 N
+-- D39, proof of prop:not-attained: Σ_j H_λ[i,j] w_j ≤ Σ_j w_j/(i+j+1/2) = π w_i for λ ≥ 1/2
+theorem D39 {lam : ℝ} (h : 1 / 2 ≤ lam) (i : ℕ) :
+    (Summable fun j => hilbert lam i j * x j) ∧
+      ∑' j, hilbert lam i j * x j ≤ ∑' j : ℕ, x j / ((i : ℝ) + j + 1 / 2) ∧
+      ∑' j : ℕ, x j / ((i : ℝ) + j + 1 / 2) = π * x i := by
+  have hs := General.hasSum_gx_div (l := 1 / 2) (by norm_num) (by norm_num) i
+  simp only [General.gx_half_eq, mul_one_div, Real.sin_pi_div_two, div_one] at hs
+  refine ⟨hilbert_row_summable h i, ?_, hs.tsum_eq⟩
+  rw [hs.tsum_eq]
+  exact hilbert_row_le h i
 
 end PaperCheck
 

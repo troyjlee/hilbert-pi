@@ -78,7 +78,8 @@ The spectral norm is Mathlib's operator norm on Euclidean space.
 | `General/*.lean` | the same pipeline for general `λ` via the Γ function | Section 4 |
 | `General/L2.lean` | lifting a finitely-supported bilinear bound to `ℓ²`, once and generically in the constant | Corollaries 11–12 |
 | `General/Sharp*.lean` | `ℓ²` sharpness: attained for `λ < 1/2`, approached for `λ ≥ 1/2` | Section 5 |
-| `General/Beta.lean` | generating functions; the Beta sum, with the formal eigenvector for every `0 < λ < 1` and Gauss's value of `‖x‖²` | Sections 4–5 |
+| `General/Eigenvector.lean` | the eigenvector identity `H_λ x = π csc(πλ) x` for every `0 < λ < 1`, by telescoping and Euler's product | Section 5 |
+| `General/Beta.lean` | generating functions; the Beta sum, with Gauss's value of `‖x‖²` | Sections 4–5 |
 | `General/AsPrinted.lean` | the statements of Section 4 in the form in which they are printed | Section 4 |
 | `General/OpNorm.lean` | the norm `‖H_λ‖` itself, and the two theorems `‖H_λ‖ = π csc(πλ)`, `‖H_λ‖ = π` | Section 5 |
 
@@ -124,7 +125,8 @@ form and proves it from the library, so that the build checks the match.
 | Corollary / Theorem | Hilbert/Schur inequality | `hilbert_inequality_finite` | `schur_inequality_finite` |
 | — | `ℓ²` statement `‖H‖ ≤ π` | `hilbert_inequality_l2` | `schur_inequality_l2` |
 | Section 1 | the norm `‖H_λ‖` itself | — | `opNorm` |
-| Prop. (`exact-eig`) | eigenvector identity `H_λ x = θ x` | — | `eigen_identity`, `hasSum_gx_div` |
+| Prop. (`exact-eig`) | eigenvector identity `H_λ x = θ x`, for every `0 < λ < 1` | — | `hasSum_gx_div`, `eigen_identity` |
+| proof of Prop. (`exact-eig`) | `(a+1-λ) F(a+1) = a F(a)`; `F(i+λ) = F(λ) x_i`; `F(N) = 1/(N y_N)`; the constant | — | `rowSum_add_one`, `rowSum_add_self`, `rowSum_natCast`, `rowSum_self` |
 | Prop. (`exact-eig`) | Rayleigh quotient of `x` equals `π csc(πλ)` | — | `schur_norm_attained` |
 | Prop. (`exact-eig`) | `‖H_λ‖ = π csc(πλ)` for `λ < 1/2` | — | `opNorm_eq_csc` |
 | Prop. (`exact-eig`) | the norm is *attained* on `ℓ²` | — | `schur_norm_attained_l2` |
@@ -134,7 +136,7 @@ form and proves it from the library, so that the build checks the match.
 | Section 5 | the value of `‖H_λ‖` for every `λ > 0`, in the norm of Section 2 | — | `HilbertPi.matNorm_hilbert_eq_csc`, `HilbertPi.matNorm_hilbert_eq_pi` |
 | Section 5 | never attained for `λ ≥ 1/2` | — | `HilbertPi.l2Form_hilbert_lt_pi`, `HilbertPi.hilbert_inequality_l2_strict` |
 | Section 5 | attained if and only if `λ < 1/2` | — | `HilbertPi.hilbert_attained_iff` |
-| Section 5, remarks | `‖x‖² = Γ(1-2λ)/Γ(1-λ)²`; the eigenvector identity for every `0 < λ < 1` | — | `hasSum_gx_sq`, `hasSum_gx_div` |
+| Section 5, first remark | `‖x‖² = Γ(1-2λ)/Γ(1-λ)²` | — | `hasSum_gx_sq` |
 
 **The norm** (`HilbertPi/General/OpNorm.lean`). `opNorm λ` is the norm exactly as
 the paper defines it in Section 1: the supremum of the bilinear form over
@@ -153,13 +155,15 @@ the test vectors are finitely supported from the start.
 
 **Sharpness, `0 < λ < 1/2`** (`Sharp.lean`, `OpNorm.lean`): the square-summable
 eigenvector `gx λ` satisfies `∑' j, gx_j/(i+j+λ) = π csc(πλ) · gx_i`
-(`eigen_identity`) and has Rayleigh quotient `π csc(πλ)` (`schur_norm_attained`);
+(`hasSum_gx_div`, `eigen_identity`) and has Rayleigh quotient `π csc(πλ)` (`schur_norm_attained`);
 hence `opNorm_eq_csc : opNorm λ = π / sin (π λ)`. The constant is moreover
 *attained*: `schur_norm_attained_l2` states that `π csc(πλ)` is the greatest
 value of the `ℓ²` bilinear form at unit vectors (`IsGreatest`), realized at
-`gx λ / ‖gx λ‖ ∈ lp (fun _ : ℕ => ℝ) 2`. The proof adds Wendel's Γ bounds, a
-pointwise `Γ`-ratio limit, and Tannery's theorem on top of the finite
-construction.
+`gx λ / ‖gx λ‖ ∈ lp (fun _ : ℕ => ℝ) 2`. The identity holds for every `0 < λ < 1`
+(`Eigenvector.lean`): the row sums of `H_λ x` satisfy the recurrence of `x` by
+telescoping, and the constant comes from monotonicity and Euler's product for the
+sine, without integrals or the Γ function. Wendel's Γ bound gives the
+square-summability.
 
 **Sharpness, `λ ≥ 1/2`** (`SharpLarge.lean`, `OpNorm.lean`): here the norm is
 *not* attained (`NotAttained.lean`, below) and equals `π` —

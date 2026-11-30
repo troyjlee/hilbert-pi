@@ -4,10 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Troy Lee
 -/
 import HilbertPi.General.Domination
+import HilbertPi.General.Eigenvector
 import HilbertPi.General.Main
 import Mathlib.Analysis.PSeries
 import Mathlib.Topology.Algebra.InfiniteSum.Order
-import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
@@ -15,8 +15,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 # Sharpness of Schur's bound on `ℓ²` (paper Section 5)
 
 For `0 < λ < 1/2` the eigenvector `gx λ` is square-summable and satisfies the
-exact identity `∑' j, gx_j /(i+j+λ) = (π/sin πλ) gx_i`, so the constant
-`π csc(πλ)` is attained.
+exact identity `∑' j, gx_j /(i+j+λ) = (π/sin πλ) gx_i` (`hasSum_gx_div`), so the
+constant `π csc(πλ)` is attained.
 
 This file builds the analytic foundations: Wendel's Γ bounds (from
 log-convexity), the resulting decay bound `gx λ m ≤ m^{λ-1}/Γ(λ)`, and
@@ -116,17 +116,7 @@ lemma gx_le_rpow (hl0 : 0 < l) (hl1 : l < 1) {m : ℕ} (hm : 1 ≤ m) :
       ≤ (Gamma (m : ℝ) * (m : ℝ) ^ l) * Gamma l := mul_le_mul_of_nonneg_right hW (le_of_lt hGl)
     _ = Gamma l * Gamma (m : ℝ) * (m : ℝ) ^ l := by ring
 
-/-- `gx λ` is antitone (nonincreasing) for `0 < λ < 1`. -/
-lemma gx_antitone (hl0 : 0 < l) (hl1 : l < 1) : Antitone (gx l) := by
-  apply antitone_nat_of_succ_le
-  intro m
-  rw [gx_succ]
-  have hpos := gx_pos l hl0 m
-  have hfrac : ((m : ℝ) + l) / ((m : ℝ) + 1) ≤ 1 := by
-    rw [div_le_one (by positivity)]; linarith
-  nlinarith [hpos, hfrac]
-
-/-- `gx λ (i + j) ≤ gx λ j` (used as the dominating envelope). -/
+/-- `gx λ (i + j) ≤ gx λ j`. -/
 lemma gx_add_le (hl0 : 0 < l) (hl1 : l < 1) (i j : ℕ) : gx l (i + j) ≤ gx l j :=
   gx_antitone l hl0 hl1 (by omega : j ≤ i + j)
 
@@ -366,47 +356,11 @@ lemma M_tendsto (hl0 : 0 < l) (hl1 : l < 1) (i j : ℕ) :
 /-! ### The eigenvector identity on `ℓ²` (paper Proposition `exact-eig`) -/
 
 /-- **Exact eigenvector identity**: for `0 < λ < 1/2`,
-`∑' j, gx_j / (i+j+λ) = (π/sin πλ) gx_i`. -/
+`∑' j, gx_j / (i+j+λ) = (π/sin πλ) gx_i`. This is `hasSum_gx_div`, which holds for every
+`0 < λ < 1`. -/
 lemma eigen_identity (hl0 : 0 < l) (hl1 : l < 1 / 2) (i : ℕ) :
-    ∑' j, gx l j / ((i : ℝ) + (j : ℝ) + l) = (π / Real.sin (π * l)) * gx l i := by
-  have hl1' : l < 1 := by linarith
-  have hsin : Real.sin (π * l) ≠ 0 := (sin_pi_mul_pos l hl0 hl1').ne'
-  have hpi : (π : ℝ) ≠ 0 := Real.pi_ne_zero
-  set c := Real.sin (π * l) / π with hc
-  set g : ℕ → ℝ := fun j => c * (1 / ((i : ℝ) + (j : ℝ) + l)) * gx l j with hgdef
-  have hsum := gx_sq_summable l hl0 hl1
-  have hab : ∀ j, Tendsto (fun n => M l n i j * gx l j) atTop (𝓝 (g j)) := by
-    intro j
-    have hM := M_tendsto l hl0 hl1' i j
-    rw [show (((i + j : ℕ) : ℝ) + l) = ((i : ℝ) + (j : ℝ) + l) by push_cast; ring] at hM
-    simpa only [hgdef, hc] using hM.mul_const (gx l j)
-  have hbound : ∀ᶠ n in atTop, ∀ j, ‖M l n i j * gx l j‖ ≤ (gx l j) ^ 2 := by
-    refine Filter.Eventually.of_forall (fun n j => ?_)
-    have hpos : 0 ≤ M l n i j * gx l j :=
-      mul_nonneg (M_nonneg l hl0 hl1' n i j) (gx_pos l hl0 j).le
-    rw [Real.norm_eq_abs, abs_of_nonneg hpos]
-    have h1 : M l n i j ≤ gx l j := (M_le_gx l hl0 hl1' i j n).trans (gx_add_le l hl0 hl1' i j)
-    calc M l n i j * gx l j ≤ gx l j * gx l j :=
-          mul_le_mul_of_nonneg_right h1 (gx_pos l hl0 j).le
-      _ = (gx l j) ^ 2 := (pow_two _).symm
-  have hT := tendsto_tsum_of_dominated_convergence hsum hab hbound
-  have hpartial : ∀ n, i < n → ∑' j, M l n i j * gx l j = gx l i := by
-    intro n hn
-    rw [tsum_eq_sum (s := range n) (fun j hj => ?_)]
-    · exact eig l n i hn
-    · have hjn : n ≤ j := by simpa using hj
-      rw [M_eq_zero l (by omega : n ≤ i + j), zero_mul]
-  have hlim2 : Tendsto (fun n => ∑' j, M l n i j * gx l j) atTop (𝓝 (gx l i)) := by
-    refine tendsto_const_nhds.congr' ?_
-    filter_upwards [eventually_gt_atTop i] with n hn
-    exact (hpartial n hn).symm
-  have hgi : ∑' j, g j = gx l i := tendsto_nhds_unique hT hlim2
-  have hg_eq : ∑' j, g j = c * ∑' j, gx l j / ((i : ℝ) + (j : ℝ) + l) := by
-    rw [← tsum_mul_left]
-    exact tsum_congr (fun j => by rw [hgdef]; ring)
-  rw [hg_eq] at hgi
-  rw [← hgi, ← mul_assoc, hc, div_mul_div_comm,
-    mul_comm π (Real.sin (π * l)), div_self (mul_ne_zero hsin hpi), one_mul]
+    ∑' j, gx l j / ((i : ℝ) + (j : ℝ) + l) = (π / Real.sin (π * l)) * gx l i :=
+  (hasSum_gx_div hl0 (by linarith) i).tsum_eq
 
 /-! ### The norm is attained (paper Proposition `exact-eig`, conclusion) -/
 

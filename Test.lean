@@ -279,6 +279,22 @@ example : ∃ u : ℕ → ℝ, IsUnitL2 u :=
 #guard_msgs in
 #print axioms HilbertPi.General.hasSum_gx_mul_beta
 
+/-- info: 'HilbertPi.General.rowSum_add_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.rowSum_add_one
+
+/-- info: 'HilbertPi.General.rowSum_natCast' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.rowSum_natCast
+
+/-- info: 'HilbertPi.General.rowSum_add_self' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.rowSum_add_self
+
+/-- info: 'HilbertPi.General.rowSum_self' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.rowSum_self
+
 /-- info: 'HilbertPi.General.hasSum_gx_div' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms HilbertPi.General.hasSum_gx_div

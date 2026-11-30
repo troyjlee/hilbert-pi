@@ -16,11 +16,12 @@ Integrating the first against `t^{a-1} (1-t)^{b-1}` over `(0, 1)` term by term g
 
   `∑ j, gx λ j * B(j + a, b) = B(a, b - λ)`     (`hasSum_gx_mul_beta`),
 
-where `B(a, b) = Γ(a) Γ(b) / Γ(a + b)`. Two special cases are the statements of the
-paper's remarks in Section 5:
+where `B(a, b) = Γ(a) Γ(b) / Γ(a + b)`. The case `a = λ`, `b = 1 - λ` is the formula in the
+first remark of the paper's Section 5:
 
-* `hasSum_gx_div` — `∑ j, x_j / (i + j + λ) = π csc(πλ) x_i` for every `0 < λ < 1`;
 * `hasSum_gx_sq` — `∑ j, x_j² = Γ(1 - 2λ) / Γ(1 - λ)²` for `0 < λ < 1/2`.
+
+The case `b = 1` is the eigenvector identity, which `Eigenvector.lean` proves without integrals.
 -/
 
 namespace HilbertPi.General
@@ -145,27 +146,6 @@ theorem hasSum_gx_mul_beta {l a b : ℝ} (hl : 0 < l) (ha : 0 < a) (hb : l < b) 
   rw [← ENNReal.ofReal_tsum_of_nonneg hnn hsum,
     ENNReal.ofReal_eq_ofReal_iff (tsum_nonneg hnn) (beta_pos ha (sub_pos.mpr hb)).le] at key
   exact key ▸ hsum.hasSum
-
-/-- **The formal eigenvector** (paper Section 5, last remark): for every `0 < λ < 1`,
-`∑ j, x_j / (i + j + λ) = π csc(πλ) x_i`. -/
-theorem hasSum_gx_div {l : ℝ} (h0 : 0 < l) (h1 : l < 1) (i : ℕ) :
-    HasSum (fun j : ℕ => gx l j / ((i : ℝ) + (j : ℝ) + l))
-      (π / Real.sin (π * l) * gx l i) := by
-  have hi : 0 < (i : ℝ) + l := by positivity
-  have h := hasSum_gx_mul_beta h0 hi h1
-  have hval : beta ((i : ℝ) + l) (1 - l) = π / Real.sin (π * l) * gx l i := by
-    rw [beta, gx_eq_Gamma l h0, ← Real.Gamma_mul_Gamma_one_sub,
-      show (i : ℝ) + l + (1 - l) = i + 1 by ring]
-    have := (Real.Gamma_pos_of_pos h0).ne'
-    field_simp
-  rw [hval] at h
-  refine HasSum.congr_fun h fun j => ?_
-  have hj : 0 < (j : ℝ) + ((i : ℝ) + l) := by positivity
-  rw [beta, Real.Gamma_one, Real.Gamma_add_one hj.ne', mul_one]
-  have := (Real.Gamma_pos_of_pos hj).ne'
-  rw [div_mul_cancel_right₀ this, div_eq_mul_inv]
-  congr 2
-  ring
 
 /-- **The norm of the eigenvector** (paper Section 5, first remark; Gauss): for
 `0 < λ < 1/2`, `∑ j, x_j² = Γ(1 - 2λ) / Γ(1 - λ)²`. -/

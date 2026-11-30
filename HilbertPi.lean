@@ -10,6 +10,7 @@ import HilbertPi.General.Sequence
 import HilbertPi.General.Convolution
 import HilbertPi.General.EigenMatrix
 import HilbertPi.General.Domination
+import HilbertPi.General.Eigenvector
 import HilbertPi.General.Main
 import HilbertPi.General.L2
 import HilbertPi.General.Sharp
