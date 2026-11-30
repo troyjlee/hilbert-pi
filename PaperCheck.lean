@@ -52,13 +52,24 @@ theorem def_attained {ι : Type*} (B : ι → ι → ℝ) (w : ι → ℝ) : IsA
     (Summable (fun i => w i ^ 2) ∧ ∑' i, w i ^ 2 = 1) ∧
       ((∑' i, w i * ∑' j, B i j * w j : ℝ) : EReal) = matNorm B := Iff.rfl
 
--- x_i = Γ(i+λ) / (Γ(λ) i!),  y_i = Γ(i+1-λ) / (Γ(1-λ) i!)
-theorem def_gx {l : ℝ} (h0 : 0 < l) (i : ℕ) :
-    General.gx l i = Real.Gamma (i + l) / (Real.Gamma l * (i.factorial : ℝ)) := by
-  rw [General.gx_eq_Gamma l h0, Real.Gamma_nat_eq_factorial]
-theorem def_gy {l : ℝ} (h1 : l < 1) (i : ℕ) :
-    General.gy l i = Real.Gamma (i + 1 - l) / (Real.Gamma (1 - l) * (i.factorial : ℝ)) := by
-  rw [General.gy_eq_Gamma l h1, Real.Gamma_nat_eq_factorial]
+-- x_i = Π_{t=1}^i (1 - (1-λ)/t),  y_i = Π_{t=1}^i (1 - λ/t)
+theorem def_gx (l : ℝ) (i : ℕ) : General.gx l i = ∏ t ∈ Icc 1 i, (1 - (1 - l) / (t : ℝ)) := by
+  induction i with
+  | zero => simp [General.gx_zero]
+  | succ i ih =>
+    rw [General.gx_succ, ih, Finset.prod_Icc_succ_top (by omega)]
+    push_cast
+    congr 1
+    field_simp
+    ring
+theorem def_gy (l : ℝ) (i : ℕ) : General.gy l i = ∏ t ∈ Icc 1 i, (1 - l / (t : ℝ)) := by
+  induction i with
+  | zero => simp [General.gy_zero]
+  | succ i ih =>
+    rw [General.gy_succ, ih, Finset.prod_Icc_succ_top (by omega)]
+    push_cast
+    congr 1
+    field_simp
 
 -- A_n(k) = sum over t >= 0 with t + k <= n - 1 of y_t x_{t+k};  M_n[i,j] = A_n(i+j) - A_n(i+j+1)
 theorem def_gA (l : ℝ) (n k : ℕ) : General.A l n k =
@@ -74,9 +85,17 @@ theorem def_gT (l : ℝ) (n i j : ℕ) :
 -- g(a) = Γ(a+λ)/Γ(a)
 theorem def_g (l a : ℝ) : General.gammaRatio l a = Real.Gamma (a + l) / Real.Gamma a := rfl
 
--- (thm:dom-gen) R_n(k) = g(n) / g(n-k-λ)
+-- (thm:dom-gen) R_n(k) = Π_{t=n-k}^{n-1} (1 - λ/t)⁻¹ Π_{t≥n} (1 - λ²/t²)⁻¹; the last product
+-- converges (`def_R'`), so `tprod` is not a junk value
 theorem def_R (l : ℝ) (n k : ℕ) : General.domRatio l n k
-    = General.gammaRatio l n / General.gammaRatio l ((n : ℝ) - k - l) := rfl
+    = (∏ t ∈ Ico (n - k) n, (1 - l / (t : ℝ))⁻¹) *
+      ∏' t : ℕ, (1 - l ^ 2 / ((n : ℝ) + t) ^ 2)⁻¹ := rfl
+theorem def_R' {l : ℝ} (h0 : 0 < l) (h1 : l < 1) {n : ℕ} (hn : 1 ≤ n) :
+    Multipliable fun t : ℕ => (1 - l ^ 2 / ((n : ℝ) + t) ^ 2)⁻¹ := by
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  exact (General.hasProd_euler_tail_inv h0 h1 m).multipliable
+-- u_m = (m+λ) x_m y_m
+theorem def_gu (l : ℝ) (m : ℕ) : General.gu l m = (m + l) * General.gx l m * General.gy l m := rfl
 
 -- the 2 × 2 matrix (1/√2) (1 1; 1 -1)
 theorem def_signMatrix : signMatrix = !![1 / √2, 1 / √2; 1 / √2, -(1 / √2)] := by
@@ -225,28 +244,30 @@ omit h0 h1 in
 -- S14c cor:closed-gen: "M_n[i,j] = 0 for i+j ≥ n"
 theorem S14c {n i j : ℕ} (h : n ≤ i + j) : General.M l n i j = 0 := General.M_eq_zero l h
 
-omit h1 in
--- S15a lem:gamma-tools (i): g is nondecreasing on (0,∞)
-theorem S15a : MonotoneOn (General.gammaRatio l) (Set.Ioi 0) := General.gammaRatio_monotoneOn h0
--- S15b lem:gamma-tools (ii): (a+λ-1)^λ ≤ g(a) for a ≥ 1
-theorem S15b {a : ℝ} (ha : 1 ≤ a) : (a + l - 1) ^ l ≤ General.gammaRatio l a :=
-  General.le_gammaRatio h0 h1 (by linarith)
--- S15c lem:gamma-tools (ii): g(a) ≤ a^λ for a ≥ 1
-theorem S15c {a : ℝ} (ha : 1 ≤ a) : General.gammaRatio l a ≤ a ^ l :=
-  General.gammaRatio_le h0 h1 (by linarith)
--- S15d lem:gamma-tools (iii): x_m ≤ m^{λ-1}/Γ(λ) for m ≥ 1
-theorem S15d {m : ℕ} (hm : 1 ≤ m) : General.gx l m ≤ (m : ℝ) ^ (l - 1) / Real.Gamma l :=
-  General.gx_le_rpow l h0 h1 hm
+-- S15a lem:euler (i): u_m is strictly decreasing
+theorem S15a : StrictAnti (General.gu l) := General.gu_strictAnti h0 h1
+omit h0 h1 in
+-- S15b lem:euler (i): u_m converges to sin(πλ)/π
+theorem S15b : Tendsto (General.gu l) atTop (𝓝 (Real.sin (π * l) / π)) := General.tendsto_gu l
+-- S15c lem:euler (i): u_m ≥ sin(πλ)/π for all m
+theorem S15c (m : ℕ) : Real.sin (π * l) / π ≤ General.gu l m := General.sin_div_pi_le_gu h0 h1 m
+-- S15d lem:euler (ii): x_m ≤ (m+1)^{λ-1} for all m ≥ 0
+theorem S15d (m : ℕ) : General.gx l m ≤ ((m : ℝ) + 1) ^ (l - 1) :=
+  General.gx_le_add_one_rpow h0 h1 m
 
+-- S16 thm:dom-gen: M_n[i,j] ≥ (sin(πλ)/π) · 1/(k+λ), k = i+j ≤ n-1
+theorem S16 {n i j k : ℕ} (hk : k = i + j) (h : k < n) :
+    Real.sin (π * l) / π * (1 / (k + l)) ≤ General.M l n i j := by
+  subst hk; rw [mul_one_div]; exact General.sin_div_pi_div_le_M l h0 h1 h
 -- S16a thm:dom-gen: M_n[i,j] = (sin(πλ)/π) · R_n(k)/(k+λ), k = i+j ≤ n-1
 theorem S16a {n i j k : ℕ} (hk : k = i + j) (h : k < n) :
     General.M l n i j = Real.sin (π * l) / π * (General.domRatio l n k / (k + l)) := by
   subst hk; exact General.M_eq_domRatio h0 h1 h
 -- S16b thm:dom-gen: R_n(k) ≥ 1
 theorem S16b {n k : ℕ} (h : k < n) : 1 ≤ General.domRatio l n k := General.one_le_domRatio h0 h1 h
--- S16c thm:dom-gen: R_n(k) is nonincreasing in n
-theorem S16c {n k : ℕ} (h : k < n) : General.domRatio l (n + 1) k ≤ General.domRatio l n k :=
-  (General.domRatio_succ_lt h0 h1 h).le
+-- S16c thm:dom-gen: R_n(k) is strictly decreasing in n
+theorem S16c {n k : ℕ} (h : k < n) : General.domRatio l (n + 1) k < General.domRatio l n k :=
+  General.domRatio_succ_lt h0 h1 h
 -- S16d thm:dom-gen: R_n(k) ≤ (n/(n-k-1))^λ for k ≤ n-2
 theorem S16d {n k : ℕ} (h : k + 2 ≤ n) :
     General.domRatio l n k ≤ ((n : ℝ) / ((n : ℝ) - k - 1)) ^ l := General.domRatio_le h0 h1 h
@@ -484,19 +505,12 @@ theorem D35 {l : ℝ} (h0 : 0 < l) (h1 : l < 1) (k : ℕ) :
 -- D36, last remark of Section 5: π csc(πλ) > π for 1/2 < λ < 1
 theorem D36 {l : ℝ} (h : 1 / 2 < l) (h1 : l < 1) : π < π / Real.sin (π * l) :=
   General.pi_lt_csc h h1
--- D37, proof of prop:exact-eig: (N+λ) x_N y_N = λ Π_{t≤N} (1 - λ²/t²) = λ M_{N+1}[0,0],
--- which tends to sin(πλ)/π
-theorem D37 {l : ℝ} (h0 : 0 < l) (h1 : l < 1) :
-    (∀ N : ℕ, ((N : ℝ) + l) * General.gx l N * General.gy l N
-        = l * ∏ t ∈ range N, (1 - l ^ 2 / ((t : ℝ) + 1) ^ 2)) ∧
-      (∀ N : ℕ, ((N : ℝ) + l) * General.gx l N * General.gy l N
-        = l * General.M l (N + 1) 0 0) ∧
-      Tendsto (fun N : ℕ => ((N : ℝ) + l) * General.gx l N * General.gy l N) atTop
-        (𝓝 (Real.sin (π * l) / π)) := by
-  refine ⟨General.mul_gx_mul_gy_eq_prod, fun N => ?_, General.tendsto_add_mul_gx_mul_gy l⟩
-  rw [General.M_closed l h0 h1 (by omega)]
-  simp
-  field_simp
+-- D37, proof of lem:euler: u_{m+1}/u_m = 1 - λ²/(m+1)², and u_m = λ Π_{t=1}^m (1 - λ²/t²)
+theorem D37 {l : ℝ} (h0 : 0 < l) (h1 : l < 1) (m : ℕ) :
+    General.gu l (m + 1) / General.gu l m = 1 - l ^ 2 / ((m : ℝ) + 1) ^ 2 ∧
+      General.gu l m = l * ∏ t ∈ range m, (1 - l ^ 2 / ((t : ℝ) + 1) ^ 2) := by
+  refine ⟨?_, General.gu_eq_prod l m⟩
+  rw [General.gu_succ, mul_div_cancel_left₀ _ (General.gu_pos h0 h1 m).ne']
 -- D38, proof of prop:exact-eig: N/(N+1-λ) ≤ F(λ) N x_N y_N ≤ 1
 theorem D38 {l : ℝ} (h0 : 0 < l) (h1 : l < 1) (N : ℕ) :
     (N : ℝ) / (N + 1 - l) ≤ (∑' j : ℕ, General.gx l j / ((j : ℝ) + l)) *
@@ -514,6 +528,70 @@ theorem D39 {lam : ℝ} (h : 1 / 2 ≤ lam) (i : ℕ) :
   refine ⟨hilbert_row_summable h i, ?_, hs.tsum_eq⟩
   rw [hs.tsum_eq]
   exact hilbert_row_le h i
+
+-- D40, (eq:euler): sin(πλ)/π = λ Π_{t≥1} (1 - λ²/t²), with convergence
+theorem D40 {l : ℝ} (h0 : 0 < l) (h1 : l < 1) :
+    (Multipliable fun t : ℕ => 1 - l ^ 2 / ((t : ℝ) + 1) ^ 2) ∧
+      Real.sin (π * l) / π = l * ∏' t : ℕ, (1 - l ^ 2 / ((t : ℝ) + 1) ^ 2) := by
+  have h := General.multipliable_euler_tail l 1
+  have h2 := General.tprod_euler_tail h0 h1 0
+  rw [General.gu_zero] at h2
+  simp only [zero_add, Nat.cast_one, add_comm (1 : ℝ)] at h h2
+  refine ⟨h, ?_⟩
+  rw [h2, mul_div_cancel₀ _ h0.ne']
+-- D41, proof of thm:dom-half and of thm:dom-gen: u_{n-1}/(k+λ) ≤ M_n[i,j]
+theorem D41 {n i j : ℕ} (h : i + j < n) :
+    u (n - 1) / ((i : ℝ) + j + 1 / 2) ≤ M n i j ∧
+      ∀ l : ℝ, 0 < l → l < 1 → General.gu l (n - 1) / (((i + j : ℕ) : ℝ) + l) ≤ General.M l n i j :=
+  ⟨u_div_le_M h, fun l h0 h1 => General.gu_div_le_M l h0 h1 h⟩
+-- D42, proof of thm:dom-gen: y_{n-1} = y_{n-1-k} Π_{t=n-k}^{n-1} (1 - λ/t), and
+-- sin(πλ)/π = u_{n-1} Π_{t≥n} (1 - λ²/t²)
+theorem D42 {l : ℝ} (h0 : 0 < l) (h1 : l < 1) {n k : ℕ} (h : k < n) :
+    General.gy l (n - 1) = General.gy l (n - 1 - k) * ∏ t ∈ Ico (n - k) n, (1 - l / (t : ℝ)) ∧
+      Real.sin (π * l) / π
+        = General.gu l (n - 1) * ∏' t : ℕ, (1 - l ^ 2 / ((n : ℝ) + t) ^ 2) := by
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + k + 1 := ⟨n - 1 - k, by omega⟩
+  constructor
+  · have := General.gy_mul_prod_Ico l m k
+    rw [show m + k + 1 - 1 = m + k by omega, show m + k - k = m by omega,
+      show m + k + 1 - k = m + 1 by omega, this]
+  · rw [General.tprod_euler_tail h0 h1, show m + k + 1 - 1 = m + k by omega,
+      mul_div_cancel₀ _ (General.gu_pos h0 h1 _).ne']
+-- D43, proof of thm:dom-gen: the bounds by Bernoulli's inequality, as products
+theorem D43 {l : ℝ} (h0 : 0 < l) (h1 : l < 1) {n k : ℕ} (h : k + 2 ≤ n) :
+    (((n : ℝ) - k - 1) / (n - 1)) ^ l ≤ ∏ t ∈ Ico (n - k) n, (1 - l / (t : ℝ)) ∧
+      (((n : ℝ) - 1) / n) ^ l ≤ ∏' t : ℕ, (1 - l ^ 2 / ((n : ℝ) + t) ^ 2) := by
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + k + 1 := ⟨n - 1 - k, by omega⟩
+  have hy := General.gy_mul_rpow_le h0 h1 (m := m) (by omega) k
+  have hu := General.gu_mul_rpow_le h0 h1 (m := m + k) (by omega)
+  constructor
+  · rw [← General.gy_mul_prod_Ico l m k] at hy
+    replace hy := le_of_mul_le_mul_left hy (General.gy_pos l h1 m)
+    rw [show m + k + 1 - k = m + 1 by omega,
+      show ((m + k + 1 : ℕ) : ℝ) - k - 1 = m by push_cast; ring,
+      show ((m + k + 1 : ℕ) : ℝ) - 1 = (m : ℝ) + k by push_cast; ring]
+    exact hy
+  · rw [General.tprod_euler_tail h0 h1, le_div_iff₀ (General.gu_pos h0 h1 _), mul_comm,
+      show ((m + k + 1 : ℕ) : ℝ) - 1 = ((m + k : ℕ) : ℝ) by push_cast; ring,
+      show ((m + k + 1 : ℕ) : ℝ) = ((m + k : ℕ) : ℝ) + 1 by push_cast; ring]
+    exact hu
+-- D44, Section 4, the Γ function: x_i = Γ(i+λ)/(Γ(λ) i!) and y_i = Γ(i+1-λ)/(Γ(1-λ) i!)
+theorem D44 {l : ℝ} (h0 : 0 < l) (h1 : l < 1) (i : ℕ) :
+    General.gx l i = Real.Gamma (i + l) / (Real.Gamma l * (i.factorial : ℝ)) ∧
+      General.gy l i = Real.Gamma (i + 1 - l) / (Real.Gamma (1 - l) * (i.factorial : ℝ)) := by
+  rw [General.gx_eq_Gamma l h0, General.gy_eq_Gamma l h1, Real.Gamma_nat_eq_factorial]
+  exact ⟨rfl, rfl⟩
+-- D45, Section 4, the Γ function: R_n(k) = g(n)/g(n-k-λ) for k ≤ n-1
+theorem D45 {l : ℝ} (h0 : 0 < l) (h1 : l < 1) {n k : ℕ} (h : k < n) : General.domRatio l n k
+    = General.gammaRatio l n / General.gammaRatio l ((n : ℝ) - k - l) :=
+  General.domRatio_eq_gammaRatio h0 h1 h
+-- D46, Section 4, the Γ function: g is nondecreasing on (0,∞), and for a ≥ 1
+-- (a+λ-1)^λ ≤ g(a) ≤ a^λ
+theorem D46 {l : ℝ} (h0 : 0 < l) (h1 : l < 1) :
+    MonotoneOn (General.gammaRatio l) (Set.Ioi 0) ∧
+      ∀ a : ℝ, 1 ≤ a → (a + l - 1) ^ l ≤ General.gammaRatio l a ∧ General.gammaRatio l a ≤ a ^ l :=
+  ⟨General.gammaRatio_monotoneOn h0, fun _ ha =>
+    ⟨General.le_gammaRatio h0 h1 (by linarith), General.gammaRatio_le h0 h1 (by linarith)⟩⟩
 
 end PaperCheck
 

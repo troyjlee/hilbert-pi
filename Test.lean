@@ -343,6 +343,26 @@ example : ∃ u : ℕ → ℝ, IsUnitL2 u :=
 #guard_msgs in
 #print axioms HilbertPi.General.domRatio_succ_lt
 
+/-- info: 'HilbertPi.General.domRatio_eq_gammaRatio' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.domRatio_eq_gammaRatio
+
+/-- info: 'HilbertPi.General.sin_div_pi_le_gu' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.sin_div_pi_le_gu
+
+/-- info: 'HilbertPi.General.sin_div_pi_div_le_M' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.sin_div_pi_div_le_M
+
+/-- info: 'HilbertPi.General.gx_le_add_one_rpow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.gx_le_add_one_rpow
+
+/-- info: 'HilbertPi.General.hasProd_euler_tail_inv' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HilbertPi.General.hasProd_euler_tail_inv
+
 /-- info: 'HilbertPi.General.domRatio_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms HilbertPi.General.domRatio_le

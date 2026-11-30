@@ -13,10 +13,6 @@ The statements of the paper's Section 4 that the other files prove in a differen
 
 * `matNorm_M`, `M_pos` — Theorem `eig-gen` (`‖M_n‖ = 1`) and the positivity in
   Corollary `closed-gen`;
-* `gammaRatio`, `le_gammaRatio`, `gammaRatio_le` — `g(a) = Γ(a+λ)/Γ(a)` and Wendel's
-  bounds (Lemma `gamma-tools`);
-* `domRatio` and `M_eq_domRatio`, `one_le_domRatio`, `domRatio_succ_lt`, `domRatio_le`,
-  `tendsto_domRatio` — the factor `R_n(k)` of Theorem `dom-gen`;
 * `matNorm_T_le`, `matNorm_hilbert_le`, `hilbert_le_hilbert_half` — Theorem `main`, in the
   norm of Section 2;
 * the facts about `x`, `y` and `π csc(πλ)` stated in the text.
@@ -28,22 +24,6 @@ open Finset Filter Topology
 open scoped Real
 
 /-! ### The two sequences -/
-
-/-- `x` is strictly decreasing for `0 < λ < 1`. -/
-theorem gx_strictAnti {l : ℝ} (h0 : 0 < l) (h1 : l < 1) : StrictAnti (gx l) := by
-  refine strictAnti_nat_of_succ_lt fun i => ?_
-  rw [gx_succ]
-  refine mul_lt_of_lt_one_right (gx_pos l h0 i) ?_
-  rw [div_lt_one (by positivity)]
-  linarith
-
-/-- `y` is strictly decreasing for `0 < λ < 1`. -/
-theorem gy_strictAnti {l : ℝ} (h0 : 0 < l) (h1 : l < 1) : StrictAnti (gy l) := by
-  refine strictAnti_nat_of_succ_lt fun i => ?_
-  rw [gy_succ]
-  refine mul_lt_of_lt_one_right (gy_pos l h1 i) ?_
-  rw [div_lt_one (by positivity)]
-  linarith
 
 /-- At `λ = 1/2` the dual sequence is the sequence of the warm-up (compare `gx_half_eq`). -/
 lemma gy_half_eq (i : ℕ) : gy (1 / 2) i = HilbertPi.x i := by
@@ -89,118 +69,7 @@ theorem matNorm_M {l : ℝ} (h0 : 0 < l) (h1 : l < 1) {n : ℕ} (hn : 0 < n) :
     Summable.of_finite
   exact_mod_cast h
 
-/-! ### The ratio of Gamma functions -/
-
-/-- `g(a) = Γ(a + λ) / Γ(a)` (paper Section 4). -/
-noncomputable def gammaRatio (l a : ℝ) : ℝ := Real.Gamma (a + l) / Real.Gamma a
-
-lemma gammaRatio_pos {l a : ℝ} (h0 : 0 < l) (ha : 0 < a) : 0 < gammaRatio l a :=
-  div_pos (Real.Gamma_pos_of_pos (by linarith)) (Real.Gamma_pos_of_pos ha)
-
-/-- `g` is nondecreasing on `(0, ∞)` (paper Lemma `gamma-tools` (i)). -/
-theorem gammaRatio_monotoneOn {l : ℝ} (h0 : 0 < l) : MonotoneOn (gammaRatio l) (Set.Ioi 0) :=
-  fun _ ha _ _ hab => g_mono l h0 ha hab
-
-/-- Wendel's lower bound `(a + λ - 1)^λ ≤ g(a)` (paper Lemma `gamma-tools` (ii)); the
-hypotheses hold for `a ≥ 1`. -/
-theorem le_gammaRatio {l a : ℝ} (h0 : 0 < l) (h1 : l < 1) (ha : 1 < a + l) :
-    (a + l - 1) ^ l ≤ gammaRatio l a := by
-  rw [gammaRatio, le_div_iff₀ (Real.Gamma_pos_of_pos (by linarith)), mul_comm]
-  exact le_Gamma_add l h0 h1 ha
-
-/-- Wendel's upper bound `g(a) ≤ a^λ` (paper Lemma `gamma-tools` (ii)). -/
-theorem gammaRatio_le {l a : ℝ} (h0 : 0 < l) (h1 : l < 1) (ha : 0 < a) :
-    gammaRatio l a ≤ a ^ l := by
-  rw [gammaRatio, div_le_iff₀ (Real.Gamma_pos_of_pos ha), mul_comm]
-  exact Gamma_add_le l h0 h1 ha
-
-/-! ### The factor `R_n(k)` -/
-
-/-- `R_n(k) = g(n) / g(n - k - λ)` (paper Theorem `dom-gen`). -/
-noncomputable def domRatio (l : ℝ) (n k : ℕ) : ℝ :=
-  gammaRatio l n / gammaRatio l ((n : ℝ) - k - l)
-
-lemma domRatio_eq (l : ℝ) (n k : ℕ) : domRatio l n k =
-    Real.Gamma ((n : ℝ) + l) / Real.Gamma n *
-      (Real.Gamma ((n : ℝ) - k - l) / Real.Gamma ((n : ℝ) - k)) := by
-  rw [domRatio, gammaRatio, gammaRatio, sub_add_cancel, div_div_eq_mul_div, mul_div_assoc]
-
-/-- `M_n[i,j] = (sin(πλ)/π) R_n(k)/(k+λ)` for `k = i + j < n` (paper Theorem `dom-gen`). -/
-theorem M_eq_domRatio {l : ℝ} (h0 : 0 < l) (h1 : l < 1) {n i j : ℕ} (h : i + j < n) :
-    M l n i j = Real.sin (π * l) / π * (domRatio l n (i + j) / (((i + j : ℕ) : ℝ) + l)) := by
-  rw [M_gamma l h0 h1 h, domRatio_eq]
-  ring
-
-lemma sub_sub_pos {l : ℝ} (h1 : l < 1) {n k : ℕ} (h : k < n) : 0 < (n : ℝ) - k - l := by
-  have hn : (k : ℝ) + 1 ≤ n := by exact_mod_cast h
-  linarith
-
-/-- `R_n(k) ≥ 1` (paper Theorem `dom-gen`). -/
-theorem one_le_domRatio {l : ℝ} (h0 : 0 < l) (h1 : l < 1) {n k : ℕ} (h : k < n) :
-    1 ≤ domRatio l n k := by
-  have hpos := sub_sub_pos h1 h
-  have hk : (0 : ℝ) ≤ k := by positivity
-  exact (one_le_div (gammaRatio_pos h0 hpos)).mpr (g_mono l h0 hpos (by linarith))
-
-/-- `R_{n+1}(k) / R_n(k) = 1 - λ(k+λ)/(n(n-k))` (proof of paper Theorem `dom-gen`). -/
-theorem domRatio_succ_div {l : ℝ} (h0 : 0 < l) (h1 : l < 1) {n k : ℕ} (h : k < n) :
-    domRatio l (n + 1) k / domRatio l n k = 1 - l * (k + l) / (n * ((n : ℝ) - k)) := by
-  have hn : (k : ℝ) + 1 ≤ n := by exact_mod_cast h
-  have hk : (0 : ℝ) ≤ k := by positivity
-  have hN : (0 : ℝ) < n := by linarith
-  have e1 : Real.Gamma ((n : ℝ) + 1 + l) = (n + l) * Real.Gamma (n + l) := by
-    rw [← Real.Gamma_add_one (by linarith)]
-    congr 1
-    ring
-  have e2 : Real.Gamma ((n : ℝ) + 1) = n * Real.Gamma n := Real.Gamma_add_one hN.ne'
-  have e3 : Real.Gamma ((n : ℝ) + 1 - k - l) = (n - k - l) * Real.Gamma (n - k - l) := by
-    rw [← Real.Gamma_add_one (by linarith)]
-    congr 1
-    ring
-  have e4 : Real.Gamma ((n : ℝ) + 1 - k) = (n - k) * Real.Gamma (n - k) := by
-    rw [← Real.Gamma_add_one (by linarith)]
-    congr 1
-    ring
-  have g1 := Real.Gamma_pos_of_pos (show (0 : ℝ) < n + l by linarith)
-  have g2 := Real.Gamma_pos_of_pos hN
-  have g3 := Real.Gamma_pos_of_pos (show (0 : ℝ) < n - k - l by linarith)
-  have g4 := Real.Gamma_pos_of_pos (show (0 : ℝ) < n - k by linarith)
-  have hnk : (n : ℝ) - k ≠ 0 := by linarith
-  have hnkl : (n : ℝ) - k - l ≠ 0 := by linarith
-  simp only [domRatio_eq]
-  push_cast
-  rw [e1, e2, e3, e4]
-  field_simp
-  ring
-
-/-- `R_n(k)` is strictly decreasing in `n` (paper Theorem `dom-gen`). -/
-theorem domRatio_succ_lt {l : ℝ} (h0 : 0 < l) (h1 : l < 1) {n k : ℕ} (h : k < n) :
-    domRatio l (n + 1) k < domRatio l n k := by
-  have hR : 0 < domRatio l n k := one_pos.trans_le (one_le_domRatio h0 h1 h)
-  rw [← div_lt_one hR, domRatio_succ_div h0 h1 h]
-  have hn : (k : ℝ) + 1 ≤ n := by exact_mod_cast h
-  have hk : (0 : ℝ) ≤ k := by positivity
-  have hN : (0 : ℝ) < n := by linarith
-  have hnk : (0 : ℝ) < (n : ℝ) - k := by linarith
-  have : 0 < l * (k + l) / (n * ((n : ℝ) - k)) := by positivity
-  linarith
-
-/-- `R_n(k) ≤ (n/(n-k-1))^λ` for `k ≤ n - 2` (paper Theorem `dom-gen`). -/
-theorem domRatio_le {l : ℝ} (h0 : 0 < l) (h1 : l < 1) {n k : ℕ} (h : k + 2 ≤ n) :
-    domRatio l n k ≤ ((n : ℝ) / ((n : ℝ) - k - 1)) ^ l := by
-  have hn : (k : ℝ) + 2 ≤ n := by exact_mod_cast h
-  have hk : (0 : ℝ) ≤ k := by positivity
-  have hg : ((n : ℝ) - k - 1) ^ l ≤ gammaRatio l ((n : ℝ) - k - l) := by
-    have := le_gammaRatio (a := (n : ℝ) - k - l) h0 h1 (by linarith)
-    simpa using this
-  rw [domRatio, Real.div_rpow (by linarith) (by linarith)]
-  exact div_le_div₀ (Real.rpow_nonneg (by linarith) _) (gammaRatio_le h0 h1 (by linarith))
-    (Real.rpow_pos_of_pos (by linarith) _) hg
-
-/-- `R_n(k) → 1` (paper Theorem `dom-gen`). -/
-theorem tendsto_domRatio {l : ℝ} (h0 : 0 < l) (h1 : l < 1) (k : ℕ) :
-    Tendsto (fun n => domRatio l n k) atTop (𝓝 1) :=
-  (Rn_tendsto l h0 h1 k (Nat.cast_nonneg k)).congr fun n => (domRatio_eq l n k).symm
+/-! ### Domination -/
 
 /-- **Domination**, as displayed in the introduction:
 `(sin(πλ)/π) T_{n,λ} ≤ M_n` entrywise. -/

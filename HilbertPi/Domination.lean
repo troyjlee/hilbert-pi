@@ -6,15 +6,14 @@ Authors: Troy Lee
 import HilbertPi.EigenMatrix
 
 /-!
-# Entrywise domination: `T ≤ π • M` (paper Theorem 8)
+# Entrywise domination: `T ≤ π • M` (paper Theorem `dom-half`)
 
 `T n` is the half-Hilbert matrix, with entries `1/(i+j+1/2)` above the
 anti-diagonal (`i + j < n`) and `0` below. We prove `T n i j ≤ π * M n i j`
 entrywise, and deduce the row bound `∑ j < n, T n i j * x j ≤ π * x i`.
 
-The proof avoids square roots entirely: both sides are nonnegative, and the
-squared inequality is pure algebra in the Wallis quantities `u`, using only
-`1/π ≤ u` (`one_div_pi_le_u`).
+Since `x` is decreasing, the closed form gives `M n i j ≥ u (n-1) / (i+j+1/2)`, and
+`1/π ≤ u (n-1)` by Wallis's product (`one_div_pi_le_u`).
 -/
 
 namespace HilbertPi
@@ -35,73 +34,45 @@ lemma T_symm (n i j : ℕ) : T n i j = T n j i := by
   unfold T
   rw [add_comm i j, add_comm (i : ℝ) (j : ℝ)]
 
-/-- The squared closed form of `M` in terms of the Wallis quantities:
-for `k = i + j < n`,
-`(M n i j)^2 * ((k+1/2)^2 * (2(n-1-k)+1)) = u (n-1) * u (n-1-k) * (2n-1)`. -/
-lemma M_sq_eq {n i j : ℕ} (h : i + j < n) :
-    (M n i j) ^ 2 * ((((i : ℝ) + j) + 1 / 2) ^ 2 * (2 * (((n : ℝ) - 1) - ((i : ℝ) + j)) + 1))
-      = u (n - 1) * u (n - 1 - (i + j)) * (2 * (n : ℝ) - 1) := by
-  have hM := M_closed h
-  have hc1 : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
-    rw [Nat.cast_sub (by omega : 1 ≤ n)]
-    norm_num
-  have hc2 : ((n - 1 - (i + j) : ℕ) : ℝ) = (n : ℝ) - 1 - ((i : ℝ) + j) := by
-    rw [show n - 1 - (i + j) = n - (1 + (i + j)) by omega,
-        Nat.cast_sub (by omega : 1 + (i + j) ≤ n)]
-    push_cast
-    ring
-  rw [hM]
-  unfold u
-  rw [hc1, hc2]
-  have hd : (2 * ((i : ℝ) + j) + 1) ≠ 0 := by positivity
-  field_simp
-  ring
+/-- The sequence `x` is nonincreasing. -/
+lemma x_antitone : Antitone x :=
+  antitone_nat_of_succ_le fun m => by
+    have h := x_sub_x_succ m
+    have hx : 0 ≤ x m / (2 * (m : ℝ) + 2) := div_nonneg (x_nonneg m) (by positivity)
+    linarith
 
-/-- **Entrywise domination** (paper Theorem 8): `T n i j ≤ π * M n i j`. -/
+/-- **Domination, for each `n`**: `u (n-1) / (k+1/2) ≤ M n i j` for `k = i + j < n`, since `x` is
+nonincreasing. -/
+lemma u_div_le_M {n i j : ℕ} (h : i + j < n) :
+    u (n - 1) / ((i : ℝ) + (j : ℝ) + 1 / 2) ≤ M n i j := by
+  have hx := x_nonneg (n - 1)
+  have hle : x (n - 1) ≤ x (n - 1 - (i + j)) := x_antitone (Nat.sub_le _ _)
+  have hn : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
+  have hd : (0 : ℝ) < (i : ℝ) + (j : ℝ) + 1 / 2 := by positivity
+  rw [M_closed h, div_le_iff₀ hd, u, Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_one]
+  have h2 : (0 : ℝ) ≤ (n : ℝ) - 1 + 1 / 2 := by linarith
+  have h3 := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hle hx) h2
+  refine le_trans (le_of_eq ?_) (h3.trans (le_of_eq ?_))
+  · ring
+  · field_simp
+    ring
+
+/-- **Entrywise domination** (paper Theorem `dom-half`): `T n i j ≤ π * M n i j`. -/
 lemma T_le_pi_mul_M (n i j : ℕ) : T n i j ≤ π * M n i j := by
   rcases lt_or_ge (i + j) n with h | h
-  · -- above the anti-diagonal
-    have hM0 : 0 ≤ M n i j := M_nonneg n i j
-    have hTval : T n i j = 1 / ((i : ℝ) + (j : ℝ) + 1 / 2) := by
-      unfold T; rw [if_pos h]
-    -- abbreviations
-    set k : ℝ := (i : ℝ) + j with hk
-    have hk0 : 0 ≤ k := by positivity
-    have hkn : k + 1 ≤ (n : ℝ) := by
-      have hn : i + j + 1 ≤ n := by omega
-      rw [hk]
-      exact_mod_cast hn
-    -- lower bounds on the Wallis quantities
-    have hu1 := one_div_pi_le_u (n - 1)
-    have hu2 := one_div_pi_le_u (n - 1 - (i + j))
-    have hπ := Real.pi_pos
-    -- squared inequality: (π * M)^2 ≥ (1/(k+1/2))^2
-    have hsq := M_sq_eq h
-    have hden1 : (0 : ℝ) < k + 1 / 2 := by positivity
-    have hden2 : (0 : ℝ) < 2 * (((n : ℝ) - 1) - k) + 1 := by linarith
-    have h2n : (0 : ℝ) < 2 * (n : ℝ) - 1 := by linarith
-    -- (π M)^2 (k+1/2)^2 ≥ 1, i.e. (π M (k+1/2))^2 ≥ 1, with π M (k+1/2) ≥ 0
-    have hkey : 1 ≤ (π * M n i j * (k + 1 / 2)) ^ 2 := by
-      have expand : (π * M n i j * (k + 1 / 2)) ^ 2
-          = π ^ 2 * ((M n i j) ^ 2 * ((k + 1 / 2) ^ 2
-              * (2 * (((n : ℝ) - 1) - k) + 1))) / (2 * (((n : ℝ) - 1) - k) + 1) := by
-        field_simp
-        try ring
-      rw [expand, hsq, le_div_iff₀ hden2]
-      have hfrac : 2 * (((n : ℝ) - 1) - k) + 1 ≤ 2 * (n : ℝ) - 1 := by linarith
-      have hS : 1 ≤ π ^ 2 * (u (n - 1) * u (n - 1 - (i + j))) := by
-        have ha : 1 ≤ u (n - 1) * π := (div_le_iff₀ hπ).mp hu1
-        have hb : 1 ≤ u (n - 1 - (i + j)) * π := (div_le_iff₀ hπ).mp hu2
-        nlinarith [mul_le_mul ha hb zero_le_one
-          (by positivity : (0 : ℝ) ≤ u (n - 1) * π)]
-      nlinarith [hS, hfrac, h2n, mul_nonneg (sub_nonneg.mpr hS) h2n.le]
-    have hprod : 0 ≤ π * M n i j * (k + 1 / 2) := by positivity
-    have : 1 ≤ π * M n i j * (k + 1 / 2) := by
-      nlinarith [hkey, hprod]
-    rw [hTval, div_le_iff₀ hden1]
-    linarith
+  · have hp := Real.pi_pos
+    have hu : 1 ≤ π * u (n - 1) := by
+      have := (div_le_iff₀ hp).mp (one_div_pi_le_u (n - 1))
+      linarith
+    rw [T, if_pos h]
+    calc 1 / ((i : ℝ) + (j : ℝ) + 1 / 2)
+        ≤ π * u (n - 1) / ((i : ℝ) + (j : ℝ) + 1 / 2) := by gcongr
+      _ = π * (u (n - 1) / ((i : ℝ) + (j : ℝ) + 1 / 2)) := by ring
+      _ ≤ π * M n i j := mul_le_mul_of_nonneg_left (u_div_le_M h) hp.le
   · -- below the anti-diagonal: both sides are zero
-    have hT : T n i j = 0 := by unfold T; rw [if_neg (by omega)]
+    have hT : T n i j = 0 := by
+      unfold T
+      rw [if_neg (by omega)]
     rw [hT, M_eq_zero h, mul_zero]
 
 /-- **Row bound**: `∑ j < n, T n i j * x j ≤ π * x i`, for every `i`

@@ -3,9 +3,7 @@ Copyright (c) 2026 Troy Lee. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Troy Lee
 -/
-import HilbertPi.General.Sequence
-import Mathlib.Analysis.PSeries
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.EulerSineProd
+import HilbertPi.General.Euler
 
 /-!
 # The eigenvector identity (paper Proposition `exact-eig`)
@@ -22,22 +20,14 @@ The proof follows the paper. Put `F(a) = ∑ j, x_j / (j + a)` (`rowSum`).
 * `F` is decreasing, so `F(N+1) ≤ F(N+λ) ≤ F(N)`, which gives `F(λ) = 1 / lim N x_N y_N`.
 * Euler's product for the sine gives `N x_N y_N → sin(πλ)/π` (`tendsto_mul_gx_mul_gy`).
 
-Euler's product, `Real.tendsto_euler_sin_prod`, is the only analytic input beyond the
-divergence of the harmonic series: there are no integrals and no Gamma function.
+Euler's product is the only analytic input beyond elementary facts about limits and series:
+there are no integrals and no Gamma function.
 -/
 
 namespace HilbertPi.General
 
 open Finset Filter Topology
 open scoped Real
-
-/-- `gx λ` is antitone (nonincreasing) for `0 < λ < 1`. -/
-lemma gx_antitone (l : ℝ) (hl0 : 0 < l) (hl1 : l < 1) : Antitone (gx l) := by
-  refine antitone_nat_of_succ_le fun m => ?_
-  rw [gx_succ]
-  refine mul_le_of_le_one_right (gx_pos l hl0 m).le ?_
-  rw [div_le_one (by positivity)]
-  linarith
 
 variable {l : ℝ}
 
@@ -59,24 +49,6 @@ lemma summable_gx_div_add_one (h0 : 0 < l) (h1 : l < 1) :
     (fun j => div_nonneg (gx_pos l h0 j).le (by positivity)) fun N => ?_
   rw [le_div_iff₀ (by linarith), mul_comm, sum_gx_div_add_one]
   linarith [gx_pos l h0 N]
-
-/-- `x_j → 0`, because `∑ x_j / (j + 1)` converges and the harmonic series does not. -/
-lemma tendsto_gx (h0 : 0 < l) (h1 : l < 1) : Tendsto (gx l) atTop (𝓝 0) := by
-  have hbdd : BddBelow (Set.range (gx l)) :=
-    ⟨0, by rintro _ ⟨j, rfl⟩; exact (gx_pos l h0 j).le⟩
-  have ht := tendsto_atTop_ciInf (gx_antitone l h0 h1) hbdd
-  set ξ := ⨅ j, gx l j
-  have hξ : 0 ≤ ξ := le_ciInf fun j => (gx_pos l h0 j).le
-  rcases hξ.eq_or_lt with h | h
-  · rwa [← h] at ht
-  · exfalso
-    have hs : Summable fun j : ℕ => ξ * (1 / ((j : ℝ) + 1)) :=
-      (summable_gx_div_add_one h0 h1).of_nonneg_of_le (fun j => by positivity) fun j => by
-        rw [mul_one_div]
-        exact div_le_div_of_nonneg_right (ciInf_le hbdd j) (by positivity)
-    have hs' : Summable fun j : ℕ => 1 / ((j : ℝ) + 1) := (summable_mul_left_iff h.ne').mp hs
-    refine Real.not_summable_one_div_natCast ((summable_nat_add_iff 1).mp ?_)
-    simpa using hs'
 
 /-! ### The row sums -/
 
@@ -199,34 +171,14 @@ theorem rowSum_add_self (h0 : 0 < l) (h1 : l < 1) (i : ℕ) :
 
 /-! ### The constant -/
 
-/-- `(N + λ) x_N y_N = λ ∏_{t ≤ N} (1 - λ² / t²)`. -/
-lemma mul_gx_mul_gy_eq_prod (N : ℕ) :
-    ((N : ℝ) + l) * gx l N * gy l N = l * ∏ t ∈ range N, (1 - l ^ 2 / ((t : ℝ) + 1) ^ 2) := by
-  induction N with
-  | zero => simp [gx_zero, gy_zero]
-  | succ N ih =>
-    rw [prod_range_succ, ← mul_assoc, ← ih, gx_succ, gy_succ]
-    have : (N : ℝ) + 1 ≠ 0 := by positivity
-    push_cast
-    field_simp
-    ring
-
-/-- `(N + λ) x_N y_N → sin(πλ)/π`: Euler's product for the sine. -/
-lemma tendsto_add_mul_gx_mul_gy (l : ℝ) :
-    Tendsto (fun N : ℕ => ((N : ℝ) + l) * gx l N * gy l N) atTop
-      (𝓝 (Real.sin (π * l) / π)) := by
-  refine ((Real.tendsto_euler_sin_prod l).div_const π).congr fun N => ?_
-  rw [mul_gx_mul_gy_eq_prod]
-  have := Real.pi_pos.ne'
-  field_simp
-
 /-- `N x_N y_N → sin(πλ)/π`. -/
 lemma tendsto_mul_gx_mul_gy (h0 : 0 < l) :
     Tendsto (fun N : ℕ => (N : ℝ) * gx l N * gy l N) atTop (𝓝 (Real.sin (π * l) / π)) := by
-  have h := (tendsto_add_mul_gx_mul_gy l).mul (tendsto_natCast_div_add_atTop l)
+  have h := (tendsto_gu l).mul (tendsto_natCast_div_add_atTop l)
   rw [mul_one] at h
   refine h.congr fun N => ?_
   have : (N : ℝ) + l ≠ 0 := by positivity
+  rw [gu]
   field_simp
 
 /-- The squeeze `N / (N + 1 - λ) ≤ F(λ) N x_N y_N ≤ 1`. -/
@@ -261,8 +213,7 @@ lemma rowSum_squeeze (h0 : 0 < l) (h1 : l < 1) (N : ℕ) :
 
 /-- **The constant**: `F(λ) = π csc(πλ)`. -/
 theorem rowSum_self (h0 : 0 < l) (h1 : l < 1) : rowSum l l = π / Real.sin (π * l) := by
-  have hsin : 0 < Real.sin (π * l) :=
-    Real.sin_pos_of_pos_of_lt_pi (by positivity) (by nlinarith [Real.pi_pos])
+  have hsin := sin_pi_mul_pos l h0 h1
   have hlim := (tendsto_mul_gx_mul_gy h0).const_mul (rowSum l l)
   have h : rowSum l l * (Real.sin (π * l) / π) = 1 :=
     le_antisymm (le_of_tendsto' hlim fun N => (rowSum_squeeze h0 h1 N).2)

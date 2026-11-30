@@ -36,12 +36,11 @@ The sharpening to `‖H_λ‖ ≤ π csc(πλ)` for the matrix `H_λ[i,j] = 1/(i
   `f, g ∈ lp (fun _ : ℕ => ℝ) 2` the double series converges absolutely and
   `|∑'_{i,j} f i * g j / (i+j+λ)| ≤ π csc(πλ) ‖f‖ ‖g‖`.
 
-Here the sequences are `gx i = ∏_{t<i}(t+λ)/(t+1) = Γ(i+λ)/(Γ(λ) i!)` and its
-dual `gy`; the analytic inputs are the log-convexity of `Γ`
-(`Real.convexOn_log_Gamma`) and Euler's reflection formula
-(`Real.Gamma_mul_Gamma_one_sub`), which supply the entrywise domination in
-place of Wallis's product. The eigenvector, telescoping, Schur test, and
-embedding steps are shared with the `λ = 1/2` warm-up.
+Here the sequences are `gx i = ∏_{t<i}(t+λ)/(t+1)` and its dual `gy`; the only
+analytic input is Euler's product for the sine (`Real.tendsto_euler_sin_prod`), which
+supplies the entrywise domination in place of Wallis's product, its case `λ = 1/2`. The
+eigenvector, telescoping, Schur test, and embedding steps are shared with the `λ = 1/2`
+warm-up. The Γ function is not used (`General/Gamma.lean` relates the proof to it).
 
 ## The extremal property of `M n` (`HilbertPi/Extremal.lean`)
 
@@ -68,14 +67,17 @@ The spectral norm is Mathlib's operator norm on Euclidean space.
 | `Convolution.lean` | `∑_{i≤m} x_i x_{m-i} = 1`, by a discrete form of the generating-function argument | Proposition 3 |
 | `EigenMatrix.lean` | the majorant `M n` and the exact eigenvector identity `M n x = x`; Gosper telescoping; closed form of the entries | Theorem 4, Lemma 6, Corollary 7 |
 | `Extremal.lean` | `M n` is the unique maximizer of the first-row sum among real Hankel matrices of spectral norm at most 1 with nonnegative entries below the anti-diagonal; `‖M n‖ = 1` | Proposition `extremal`, Theorem 4 |
-| `Domination.lean` | entrywise bound `T n ≤ π • M n` (square-root–free) and the row bound `∑_j T n i j x_j ≤ π x_i` | Theorem 8 |
+| `Domination.lean` | entrywise bound `T n ≤ π • M n` and the row bound `∑_j T n i j x_j ≤ π x_i` | Theorem (domination) |
 | `SchurTest.lean` | the finite Schur test for symmetric nonnegative kernels | Lemma 2 |
 | `MatrixNorm.lean` | the norm of a finite or infinite matrix; domination; the eigenvector bound with equality and attainment | Section 2 |
 | `WarmUp.lean` | the displayed forms of Section 3, and the agreement of the norms used here | Sections 2–3 |
 | `NotAttained.lean` | equality in the eigenvector bound; the norm of `H_λ` is attained if and only if `λ < 1/2` | Section 5 |
 | `HalfHilbert.lean` | the `2 × 2` example; `‖T n‖ < π` and `‖T n‖ → π`; sections | Sections 3, 6 |
 | `Main.lean` | assembly: finite, finitely-supported, and `ℓ²` statements | Corollaries 11–12 |
-| `General/*.lean` | the same pipeline for general `λ` via the Γ function | Section 4 |
+| `General/*.lean` | the same pipeline for general `λ` | Section 4 |
+| `General/Euler.lean` | `u_m = (m+λ) x_m y_m` decreases to `sin(πλ)/π`, by Euler's product for the sine; `x_m ≤ (m+1)^{λ-1}`, by Bernoulli's inequality | Section 4 |
+| `General/DomRatio.lean` | the ratio `R_n(k)` as a product; its monotonicity, rate and limit | Section 4 |
+| `General/Gamma.lean` | the sequences and `R_n(k)` in terms of the Γ function; Wendel's inequalities | Section 4 |
 | `General/L2.lean` | lifting a finitely-supported bilinear bound to `ℓ²`, once and generically in the constant | Corollaries 11–12 |
 | `General/Sharp*.lean` | `ℓ²` sharpness: attained for `λ < 1/2`, approached for `λ ≥ 1/2` | Section 5 |
 | `General/Eigenvector.lean` | the eigenvector identity `H_λ x = π csc(πλ) x` for every `0 < λ < 1`, by telescoping and Euler's product | Section 5 |
@@ -115,10 +117,12 @@ form and proves it from the library, so that the build checks the match.
 | after Prop. (`extremal`) | `∑_{m<n} x_m² ~ (1/π) log n` | `tendsto_landau_div_log` | — |
 | Lemma (Gosper) | telescoped correlation sum | `gosper` | `gosper` |
 | Corollary (closed form) | entries of `M`; positive, or zero below the anti-diagonal | `M_closed` / `A_sub_A`, `M_pos`, `M_eq_zero` | `M_closed` / `A_sub_A`, `M_pos`, `M_eq_zero` |
-| Lemma (Wallis) | `(m+½) x_m²` strictly decreases to `1/π` | `wallis`, `one_div_pi_le_u` | — (replaced by Γ) |
-| Lemma (Γ tools) | `g(a)=Γ(a+λ)/Γ(a)` monotone; Wendel's bounds; decay of `x` | — | `gammaRatio_monotoneOn`, `le_gammaRatio`, `gammaRatio_le`, `gx_le_rpow` |
+| Lemma (Wallis) / Lemma (Euler) | `(m+½) x_m²` strictly decreases to `1/π`; `(m+λ) x_m y_m` strictly decreases to `sin(πλ)/π` | `wallis`, `one_div_pi_le_u` | `gu_strictAnti`, `tendsto_gu`, `sin_div_pi_le_gu` |
+| Lemma (Euler) | `x_m ≤ (m+1)^{λ-1}` | — | `gx_le_add_one_rpow` |
 | Theorem (domination) | `M_n = (sin(πλ)/π) R_n(k)/(k+λ)`; `R_n ≥ 1`, decreasing, bounded, `→ 1` | — | `M_eq_domRatio`, `one_le_domRatio`, `domRatio_succ_lt`, `domRatio_le`, `tendsto_domRatio` |
+| Theorem (domination) | `M_n[i,j] ≥ u_{n-1}/(k+λ) ≥ (sin(πλ)/π)/(k+λ)` | `u_div_le_M` | `gu_div_le_M`, `sin_div_pi_div_le_M` |
 | Theorem (domination) | `T ≤ (π csc πλ) M` | `T_le_pi_mul_M`, `one_div_pi_mul_T_le_M` | `T_le` |
+| Section 4, Γ function | `R_n(k) = g(n)/g(n-k-λ)`, `g(a)=Γ(a+λ)/Γ(a)` nondecreasing; Wendel's inequalities | — | `domRatio_eq_gammaRatio`, `gammaRatio_monotoneOn`, `le_gammaRatio`, `gammaRatio_le` |
 | Corollary / Theorem | `‖T_{n,λ}‖ ≤ π csc(πλ)` | `half_hilbert_bound`, `matNorm_T_le` | `half_hilbert_bound_general`, `matNorm_T_le` |
 | Theorem (`main`) | `‖H_λ‖ ≤ π csc(πλ)`; `H_λ ≤ H_{1/2}` | — | `matNorm_hilbert_le`, `hilbert_le_hilbert_half` |
 | end of Section 3 | `‖T_n‖ < π`, with limit `π` | `matNorm_T_lt_pi`, `tendsto_matNorm_T` | — |
@@ -162,8 +166,8 @@ value of the `ℓ²` bilinear form at unit vectors (`IsGreatest`), realized at
 `gx λ / ‖gx λ‖ ∈ lp (fun _ : ℕ => ℝ) 2`. The identity holds for every `0 < λ < 1`
 (`Eigenvector.lean`): the row sums of `H_λ x` satisfy the recurrence of `x` by
 telescoping, and the constant comes from monotonicity and Euler's product for the
-sine, without integrals or the Γ function. Wendel's Γ bound gives the
-square-summability.
+sine, without integrals or the Γ function. The decay bound `gx_le_add_one_rpow` gives
+the square-summability.
 
 **Sharpness, `λ ≥ 1/2`** (`SharpLarge.lean`, `OpNorm.lean`): here the norm is
 *not* attained (`NotAttained.lean`, below) and equals `π` —

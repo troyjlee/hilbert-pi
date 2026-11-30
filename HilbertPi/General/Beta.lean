@@ -3,7 +3,7 @@ Copyright (c) 2026 Troy Lee. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Troy Lee
 -/
-import HilbertPi.General.Sequence
+import HilbertPi.General.Gamma
 import Mathlib.Analysis.Analytic.Binomial
 import Mathlib.Probability.Distributions.Beta
 

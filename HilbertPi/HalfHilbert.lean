@@ -103,33 +103,15 @@ lemma one_div_pi_lt_u (m : ℕ) : 1 / π < u m := (one_div_pi_le_u (m + 1)).tran
 
 /-- The domination is strict on and above the anti-diagonal. -/
 lemma T_lt_pi_mul_M {n i j : ℕ} (h : i + j < n) : T n i j < π * M n i j := by
-  have hπ := Real.pi_pos
-  have hsq := M_sq_eq h
-  have hn : (i : ℝ) + j + 1 ≤ n := by exact_mod_cast h
-  have hij : (0 : ℝ) ≤ (i : ℝ) + j := by positivity
-  have hK : (0 : ℝ) < (i : ℝ) + j + 1 / 2 := by linarith
-  have hq : (0 : ℝ) < 2 * ((n : ℝ) - 1 - (i + j)) + 1 := by linarith
-  have hu := one_div_pi_lt_u (n - 1)
-  have hu' := one_div_pi_lt_u (n - 1 - (i + j))
-  have h0 : (0 : ℝ) < 1 / π := by positivity
-  have huu : 1 / π * (1 / π) < u (n - 1) * u (n - 1 - (i + j)) :=
-    mul_lt_mul'' hu hu' h0.le h0.le
-  have hMK : 0 ≤ M n i j * ((i : ℝ) + j + 1 / 2) := mul_nonneg (M_nonneg n i j) hK.le
-  have hlt : (1 / π) ^ 2 < (M n i j * ((i : ℝ) + j + 1 / 2)) ^ 2 := by
-    refine lt_of_mul_lt_mul_right ?_ hq.le
-    calc (1 / π) ^ 2 * (2 * ((n : ℝ) - 1 - (i + j)) + 1)
-        ≤ (1 / π) ^ 2 * (2 * (n : ℝ) - 1) :=
-          mul_le_mul_of_nonneg_left (by linarith) (sq_nonneg _)
-      _ < u (n - 1) * u (n - 1 - (i + j)) * (2 * (n : ℝ) - 1) := by
-          rw [sq]
-          exact mul_lt_mul_of_pos_right huu (by linarith)
-      _ = (M n i j * ((i : ℝ) + j + 1 / 2)) ^ 2 * (2 * ((n : ℝ) - 1 - (i + j)) + 1) := by
-          rw [← hsq]; ring
-  have hlt' := lt_of_pow_lt_pow_left₀ 2 hMK hlt
+  have hp := Real.pi_pos
+  have hu : 1 < π * u (n - 1) := by
+    have := (div_lt_iff₀ hp).mp (one_div_pi_lt_u (n - 1))
+    linarith
   simp only [T, h, ↓reduceIte]
-  rw [div_lt_iff₀ hK]
-  rw [div_lt_iff₀ hπ] at hlt'
-  linarith
+  calc 1 / ((i : ℝ) + (j : ℝ) + 1 / 2)
+      < π * u (n - 1) / ((i : ℝ) + (j : ℝ) + 1 / 2) := by gcongr
+    _ = π * (u (n - 1) / ((i : ℝ) + (j : ℝ) + 1 / 2)) := by ring
+    _ ≤ π * M n i j := mul_le_mul_of_nonneg_left (u_div_le_M h) hp.le
 
 /-- **`‖T n‖ < π`** for every `n` (paper, end of Section 3). -/
 theorem matNorm_T_lt_pi (n : ℕ) : matNorm (fun i j : Fin n => T n i j) < ((π : ℝ) : EReal) := by

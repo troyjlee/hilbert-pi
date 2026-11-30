@@ -9,7 +9,9 @@ import HilbertPi.Main
 import HilbertPi.General.Sequence
 import HilbertPi.General.Convolution
 import HilbertPi.General.EigenMatrix
+import HilbertPi.General.Euler
 import HilbertPi.General.Domination
+import HilbertPi.General.DomRatio
 import HilbertPi.General.Eigenvector
 import HilbertPi.General.Main
 import HilbertPi.General.L2
@@ -19,5 +21,6 @@ import HilbertPi.General.OpNorm
 import HilbertPi.WarmUp
 import HilbertPi.NotAttained
 import HilbertPi.HalfHilbert
+import HilbertPi.General.Gamma
 import HilbertPi.General.Beta
 import HilbertPi.General.AsPrinted

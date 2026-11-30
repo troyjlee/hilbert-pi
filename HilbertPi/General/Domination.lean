@@ -4,15 +4,16 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Troy Lee
 -/
 import HilbertPi.General.EigenMatrix
+import HilbertPi.General.Euler
 
 /-!
-# Entrywise domination for general `λ` (paper Theorem 8 / Section 4)
+# Entrywise domination for general `λ` (paper Theorem `dom-gen`)
 
 `T l n` is the half-Hilbert matrix with parameter `λ = l`: entries
-`1/(i+j+l)` above the anti-diagonal, `0` below.  Using the Γ closed forms of
-`gx`, `gy`, Euler's reflection formula, and the log-convexity monotonicity
-`g_mono`, we prove `T l n i j ≤ (π / sin(π l)) * M l n i j` entrywise, and the
-row bound `∑_j T l n i j * gx j ≤ (π / sin(π l)) * gx i`.
+`1/(i+j+l)` above the anti-diagonal, `0` below. Since `y` is decreasing, the closed form
+gives `M l n i j ≥ u_{n-1} / (i+j+l)`, and `u_{n-1} ≥ sin(πl)/π` because a partial product of
+Euler's product exceeds the whole product. Hence `T l n i j ≤ (π / sin(π l)) * M l n i j`
+entrywise, and `∑_j T l n i j * gx j ≤ (π / sin(π l)) * gx i`.
 -/
 
 namespace HilbertPi.General
@@ -35,78 +36,45 @@ lemma T_symm (n i j : ℕ) : T l n i j = T l n j i := by
   unfold T
   rw [add_comm i j, add_comm (i : ℝ) (j : ℝ)]
 
-/-- `sin (π l) > 0` for `0 < l < 1`. -/
-lemma sin_pi_mul_pos (hl0 : 0 < l) (hl1 : l < 1) : 0 < Real.sin (π * l) := by
-  apply Real.sin_pos_of_pos_of_lt_pi
-  · positivity
-  · nlinarith [Real.pi_pos]
+/-- `M_n[i,j] = u_{n-1} / (k+l) * (y_{n-1-k} / y_{n-1})` for `k = i + j < n`. -/
+lemma M_eq_gu (hl0 : 0 < l) (hl1 : l < 1) {n i j : ℕ} (h : i + j < n) :
+    M l n i j = gu l (n - 1) / (((i + j : ℕ) : ℝ) + l)
+      * (gy l (n - 1 - (i + j)) / gy l (n - 1)) := by
+  rw [M_closed l hl0 hl1 h, gu, Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_one]
+  have hy := (gy_pos l hl1 (n - 1)).ne'
+  have hk : ((i + j : ℕ) : ℝ) + l ≠ 0 := by positivity
+  field_simp
 
-/-- Core inequality (paper Theorem 8): `1/(k+l) ≤ Γ(l) Γ(1-l) * (A n k - A n (k+1))`
-for `k < n`, where `Γ(l) Γ(1-l) = π/sin(π l)`. -/
-lemma dom_core (hl0 : 0 < l) (hl1 : l < 1) {n k : ℕ} (hk : k < n) :
-    1 / ((k : ℝ) + l) ≤ Gamma l * Gamma (1 - l) * (A l n k - A l n (k + 1)) := by
-  have hnpos : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast (by omega : 1 ≤ n)
-  have hknk : ((k : ℝ) + 1) ≤ (n : ℝ) := by exact_mod_cast (by omega : k + 1 ≤ n)
-  have h1l : (0 : ℝ) < 1 - l := by linarith
-  -- positivity of the relevant Γ arguments
-  have hNK : (0 : ℝ) < (n : ℝ) - (k : ℝ) := by linarith
-  have hNKl : (0 : ℝ) < (n : ℝ) - (k : ℝ) - l := by linarith
-  have hN : (0 : ℝ) < (n : ℝ) := by linarith
-  have hN1l : (0 : ℝ) < (n : ℝ) - 1 + l := by linarith
-  -- Nat casts
-  have hc1 : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
-    rw [Nat.cast_sub (by omega : 1 ≤ n)]; push_cast; ring
-  have hc2 : ((n - 1 - k : ℕ) : ℝ) = (n : ℝ) - (k : ℝ) - 1 := by
-    rw [show n - 1 - k = n - (k + 1) by omega, Nat.cast_sub (by omega : k + 1 ≤ n)]
-    push_cast; ring
-  -- Γ closed forms with rewritten arguments
-  have hgxv : gx l (n - 1) = Gamma ((n : ℝ) - 1 + l) / (Gamma l * Gamma (n : ℝ)) := by
-    rw [gx_eq_Gamma l hl0 (n - 1),
-      show ((n - 1 : ℕ) : ℝ) + l = (n : ℝ) - 1 + l by rw [hc1],
-      show ((n - 1 : ℕ) : ℝ) + 1 = (n : ℝ) by rw [hc1]; ring]
-  have hgyv : gy l (n - 1 - k)
-      = Gamma ((n : ℝ) - (k : ℝ) - l) / (Gamma (1 - l) * Gamma ((n : ℝ) - (k : ℝ))) := by
-    rw [gy_eq_Gamma l hl1 (n - 1 - k),
-      show ((n - 1 - k : ℕ) : ℝ) + 1 - l = (n : ℝ) - (k : ℝ) - l by rw [hc2]; ring,
-      show ((n - 1 - k : ℕ) : ℝ) + 1 = (n : ℝ) - (k : ℝ) by rw [hc2]; ring]
-  -- functional equation
-  have hne : ((n : ℝ) - 1 + l) ≠ 0 := ne_of_gt hN1l
-  have he : Gamma ((n : ℝ) + l) = ((n : ℝ) - 1 + l) * Gamma ((n : ℝ) - 1 + l) := by
-    rw [show (n : ℝ) + l = ((n : ℝ) - 1 + l) + 1 by ring, Real.Gamma_add_one hne]
-  -- nonvanishing
-  have gGl : Gamma l ≠ 0 := (Real.Gamma_pos_of_pos hl0).ne'
-  have gG1l : Gamma (1 - l) ≠ 0 := (Real.Gamma_pos_of_pos h1l).ne'
-  have gGN : Gamma (n : ℝ) ≠ 0 := (Real.Gamma_pos_of_pos hN).ne'
-  have gGNK : Gamma ((n : ℝ) - (k : ℝ)) ≠ 0 := (Real.Gamma_pos_of_pos hNK).ne'
-  have gGNKl : Gamma ((n : ℝ) - (k : ℝ) - l) ≠ 0 := (Real.Gamma_pos_of_pos hNKl).ne'
-  have hKl : (0 : ℝ) < (k : ℝ) + l := by positivity
-  -- the master identity
-  have hprod : Gamma l * Gamma (1 - l) * (A l n k - A l n (k + 1)) * ((k : ℝ) + l)
-      = (Gamma ((n : ℝ) + l) / Gamma (n : ℝ))
-          / (Gamma ((n : ℝ) - (k : ℝ)) / Gamma ((n : ℝ) - (k : ℝ) - l)) := by
-    rw [A_sub_A l hl0 hl1 hk, hgyv, hgxv, he]
-    field_simp
-  -- the ratio is at least 1, by monotonicity of g
-  have hRn : (1 : ℝ) ≤ (Gamma ((n : ℝ) + l) / Gamma (n : ℝ))
-      / (Gamma ((n : ℝ) - (k : ℝ)) / Gamma ((n : ℝ) - (k : ℝ) - l)) := by
-    rw [one_le_div (by positivity)]
-    have hg := g_mono l hl0 (a := (n : ℝ) - (k : ℝ) - l) (b := (n : ℝ)) hNKl (by linarith)
-    rwa [show (n : ℝ) - (k : ℝ) - l + l = (n : ℝ) - (k : ℝ) by ring] at hg
-  -- assemble
-  rw [div_le_iff₀ hKl, hprod]
-  exact hRn
+/-- **Domination, for each `n`**: `u_{n-1} / (k+l) ≤ M_n[i,j]` for `k = i + j < n`, since `y`
+is decreasing. -/
+lemma gu_div_le_M (hl0 : 0 < l) (hl1 : l < 1) {n i j : ℕ} (h : i + j < n) :
+    gu l (n - 1) / (((i + j : ℕ) : ℝ) + l) ≤ M l n i j := by
+  rw [M_eq_gu l hl0 hl1 h]
+  have hu := gu_pos hl0 hl1 (n - 1)
+  refine le_mul_of_one_le_right (by positivity) ?_
+  rw [one_le_div (gy_pos l hl1 _)]
+  exact (gy_strictAnti hl0 hl1).antitone (Nat.sub_le _ _)
 
-/-- **Entrywise domination** (paper Theorem 8): `T l n i j ≤ (π/sin(πl)) * M l n i j`. -/
+/-- **Entrywise domination** (paper Theorem `dom-gen`):
+`(sin(πl)/π) / (k+l) ≤ M_n[i,j]` for `k = i + j < n`. -/
+lemma sin_div_pi_div_le_M (hl0 : 0 < l) (hl1 : l < 1) {n i j : ℕ} (h : i + j < n) :
+    Real.sin (π * l) / π / (((i + j : ℕ) : ℝ) + l) ≤ M l n i j :=
+  (div_le_div_of_nonneg_right (sin_div_pi_le_gu hl0 hl1 (n - 1)) (by positivity)).trans
+    (gu_div_le_M l hl0 hl1 h)
+
+/-- **Entrywise domination**: `T l n i j ≤ (π/sin(πl)) * M l n i j`. -/
 lemma T_le (hl0 : 0 < l) (hl1 : l < 1) (n i j : ℕ) :
     T l n i j ≤ (π / Real.sin (π * l)) * M l n i j := by
-  have hrefl : π / Real.sin (π * l) = Gamma l * Gamma (1 - l) :=
-    (Real.Gamma_mul_Gamma_one_sub l).symm
   rcases lt_or_ge (i + j) n with h | h
-  · have hcore := dom_core l hl0 hl1 (k := i + j) h
-    have hcast : ((i + j : ℕ) : ℝ) = (i : ℝ) + (j : ℝ) := by push_cast; ring
-    rw [hcast] at hcore
-    rw [show T l n i j = 1 / (((i : ℝ) + (j : ℝ)) + l) by rw [T, if_pos h], M, hrefl]
-    exact hcore
+  · have hs := sin_pi_mul_pos l hl0 hl1
+    have hp := Real.pi_pos
+    have hk : 0 < ((i + j : ℕ) : ℝ) + l := by positivity
+    calc T l n i j = π / Real.sin (π * l)
+          * (Real.sin (π * l) / π / (((i + j : ℕ) : ℝ) + l)) := by
+          rw [T, if_pos h, ← Nat.cast_add, div_div, div_mul_div_comm, mul_comm π,
+            mul_div_mul_left _ _ hs.ne', ← div_div, div_self hp.ne']
+      _ ≤ π / Real.sin (π * l) * M l n i j :=
+          mul_le_mul_of_nonneg_left (sin_div_pi_div_le_M l hl0 hl1 h) (by positivity)
   · rw [show T l n i j = 0 by rw [T, if_neg (by omega)], M_eq_zero l h, mul_zero]
 
 /-- **Row bound**: `∑_j T l n i j * gx j ≤ (π/sin(πl)) * gx i` for every `i`. -/
